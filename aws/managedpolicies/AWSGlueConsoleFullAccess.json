@@ -8,7 +8,7 @@
     "Unknown"
   ],
   "arn": "arn:aws:iam::aws:policy/AWSGlueConsoleFullAccess",
-  "createdate": "2026-09-10T20:27:08+00:00",
+  "createdate": "2026-11-29T22:47:08+00:00",
   "credentials_exposure": false,
   "data_access": true,
   "deprecated": false,
@@ -122,6 +122,43 @@
         "Effect": "Allow",
         "Resource": "arn:aws:cloudformation:*:*:stack/aws-glue*/*",
         "Sid": "CloudFormationTagOnCreate"
+      },
+      {
+        "Action": [
+          "aws-catalog:GetCatalogDiscovery"
+        ],
+        "Effect": "Allow",
+        "Resource": "*",
+        "Sid": "CatalogDiscoveryStatusForConsole"
+      },
+      {
+        "Action": [
+          "resource-explorer-2:CreateIndex"
+        ],
+        "Effect": "Allow",
+        "Resource": "arn:aws:resource-explorer-2:*:*:index/*",
+        "Sid": "ResourceExplorerIndexForCatalogDiscovery"
+      },
+      {
+        "Action": [
+          "resource-explorer-2:CreateStreamingAccessForService"
+        ],
+        "Effect": "Allow",
+        "Resource": "*",
+        "Sid": "ResourceExplorerStreamingAccessForCatalogDiscovery"
+      },
+      {
+        "Action": [
+          "iam:CreateServiceLinkedRole"
+        ],
+        "Condition": {
+          "StringEquals": {
+            "iam:AWSServiceName": "resource-explorer-2.amazonaws.com"
+          }
+        },
+        "Effect": "Allow",
+        "Resource": "arn:aws:iam::*:role/aws-service-role/resource-explorer-2.amazonaws.com/AWSServiceRoleForResourceExplorer",
+        "Sid": "ResourceExplorerServiceLinkedRole"
       },
       {
         "Action": [
@@ -3799,6 +3836,40 @@
     },
     {
       "access_level": "Write",
+      "action": "resource-explorer-2:CreateIndex",
+      "condition": null,
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "resource-explorer-2:CreateIndex",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Write",
+      "action": "resource-explorer-2:CreateStreamingAccessForService",
+      "condition": null,
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "resource-explorer-2:CreateStreamingAccessForService",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Permissions management",
+      "action": "iam:CreateServiceLinkedRole",
+      "condition": {
+        "StringEquals": {
+          "iam:AWSServiceName": "resource-explorer-2.amazonaws.com"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "iam:CreateServiceLinkedRole",
+      "privesc": true,
+      "resource_exposure": true
+    },
+    {
+      "access_level": "Write",
       "action": "ec2:RunInstances",
       "condition": null,
       "credentials_exposure": false,
@@ -3913,7 +3984,12 @@
   "privesc": true,
   "resource_exposure": true,
   "undocumented_actions": true,
-  "unknown_actions": [],
+  "unknown_actions": [
+    {
+      "action": "aws-catalog:GetCatalogDiscovery",
+      "condition": null
+    }
+  ],
   "updatedate": "2026-09-10T20:27:08+00:00",
-  "version": "v15"
+  "version": "v16"
 }

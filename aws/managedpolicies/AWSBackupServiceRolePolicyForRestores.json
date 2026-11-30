@@ -7,7 +7,7 @@
     "Permissions management"
   ],
   "arn": "arn:aws:iam::aws:policy/service-role/AWSBackupServiceRolePolicyForRestores",
-  "createdate": "2026-08-27T23:57:07+00:00",
+  "createdate": "2026-11-29T18:17:07+00:00",
   "credentials_exposure": false,
   "data_access": true,
   "deprecated": false,
@@ -619,6 +619,47 @@
         "Effect": "Allow",
         "Resource": "*",
         "Sid": "BackupRestoreJobManagementPermissions"
+      },
+      {
+        "Action": [
+          "ec2:AttachVolume",
+          "ec2:DetachVolume"
+        ],
+        "Condition": {
+          "Null": {
+            "aws:ResourceTag/aws:backup:source-resource": "false"
+          }
+        },
+        "Effect": "Allow",
+        "Resource": [
+          "arn:aws:ec2:*:*:instance/*",
+          "arn:aws:ec2:*:*:volume/*"
+        ],
+        "Sid": "EC2AttachDetachVolumePermissions"
+      },
+      {
+        "Action": [
+          "ec2:ModifyInstanceAttribute"
+        ],
+        "Condition": {
+          "Null": {
+            "aws:ResourceTag/aws:backup:source-resource": "false"
+          }
+        },
+        "Effect": "Allow",
+        "Resource": [
+          "arn:aws:ec2:*:*:instance/*",
+          "arn:aws:ec2:*:*:volume/*"
+        ],
+        "Sid": "EC2ModifyInstanceAttributePermissions"
+      },
+      {
+        "Action": [
+          "backup-external:StartRestoreJob"
+        ],
+        "Effect": "Allow",
+        "Resource": "*",
+        "Sid": "BackupExternalRestoreJobPermissions"
       }
     ],
     "Version": "2012-10-17"
@@ -2253,6 +2294,48 @@
       "effective_action": "backup:DescribeRestoreJob",
       "privesc": false,
       "resource_exposure": false
+    },
+    {
+      "access_level": "Write",
+      "action": "ec2:AttachVolume",
+      "condition": {
+        "Null": {
+          "aws:ResourceTag/aws:backup:source-resource": "false"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "ec2:AttachVolume",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Write",
+      "action": "ec2:DetachVolume",
+      "condition": {
+        "Null": {
+          "aws:ResourceTag/aws:backup:source-resource": "false"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "ec2:DetachVolume",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Write",
+      "action": "ec2:ModifyInstanceAttribute",
+      "condition": {
+        "Null": {
+          "aws:ResourceTag/aws:backup:source-resource": "false"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "ec2:ModifyInstanceAttribute",
+      "privesc": false,
+      "resource_exposure": false
     }
   ],
   "grantless": false,
@@ -2261,7 +2344,12 @@
   "privesc": true,
   "resource_exposure": true,
   "undocumented_actions": false,
-  "unknown_actions": [],
+  "unknown_actions": [
+    {
+      "action": "backup-external:StartRestoreJob",
+      "condition": null
+    }
+  ],
   "updatedate": "2026-08-27T23:57:07+00:00",
-  "version": "v36"
+  "version": "v37"
 }

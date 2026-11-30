@@ -4,7 +4,7 @@
     "Write"
   ],
   "arn": "arn:aws:iam::aws:policy/aws-service-role/AWSECRPullThroughCache_ServiceRolePolicy",
-  "createdate": "2026-05-12T18:12:08+00:00",
+  "createdate": "2026-11-29T20:07:08+00:00",
   "credentials_exposure": true,
   "data_access": true,
   "deprecated": false,
@@ -44,6 +44,28 @@
         "Effect": "Allow",
         "Resource": "arn:aws:secretsmanager:*:*:secret:ecr-pullthroughcache/*",
         "Sid": "SecretsManager"
+      },
+      {
+        "Action": [
+          "ecr-public:GetAuthorizationToken",
+          "sts:GetServiceBearerToken"
+        ],
+        "Condition": {
+          "StringEquals": {
+            "aws:ResourceAccount": "${aws:PrincipalAccount}"
+          }
+        },
+        "Effect": "Allow",
+        "Resource": "*",
+        "Sid": "ECRPublicPremiumAuth"
+      },
+      {
+        "Action": [
+          "ecr-public:GetPremiumImage"
+        ],
+        "Effect": "Allow",
+        "Resource": "arn:aws:ecr-public:::entitled-repository/*",
+        "Sid": "ECRPublicPremiumPull"
       }
     ],
     "Version": "2012-10-17"
@@ -202,6 +224,34 @@
       "effective_action": "secretsmanager:GetSecretValue",
       "privesc": false,
       "resource_exposure": false
+    },
+    {
+      "access_level": "Read",
+      "action": "ecr-public:GetAuthorizationToken",
+      "condition": {
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}"
+        }
+      },
+      "credentials_exposure": true,
+      "data_access": false,
+      "effective_action": "ecr-public:GetAuthorizationToken",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Read",
+      "action": "sts:GetServiceBearerToken",
+      "condition": {
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "sts:GetServiceBearerToken",
+      "privesc": false,
+      "resource_exposure": false
     }
   ],
   "grantless": false,
@@ -210,7 +260,12 @@
   "privesc": false,
   "resource_exposure": false,
   "undocumented_actions": false,
-  "unknown_actions": [],
+  "unknown_actions": [
+    {
+      "action": "ecr-public:GetPremiumImage",
+      "condition": null
+    }
+  ],
   "updatedate": "2026-05-12T18:12:08+00:00",
-  "version": "v4"
+  "version": "v5"
 }
