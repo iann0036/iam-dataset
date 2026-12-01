@@ -7,7 +7,7 @@
     "Permissions management"
   ],
   "arn": "arn:aws:iam::aws:policy/aws-service-role/AWSServiceRoleForAIDevOpsPolicy",
-  "createdate": "2026-11-09T20:07:07+00:00",
+  "createdate": "2026-11-30T20:17:08+00:00",
   "credentials_exposure": false,
   "data_access": false,
   "deprecated": false,
@@ -110,6 +110,36 @@
         "Effect": "Allow",
         "Resource": "arn:aws:iam::*:role/aws-service-role/vpc-lattice.amazonaws.com/AWSServiceRoleForVpcLattice",
         "Sid": "CreateLatticeServiceLinkedRole"
+      },
+      {
+        "Action": [
+          "networkmanager:AssociateNetworkScopePrincipal",
+          "networkmanager:DeleteNetworkScope",
+          "networkmanager:DisassociateNetworkScopePrincipal"
+        ],
+        "Condition": {
+          "StringEquals": {
+            "aws:ResourceAccount": "${aws:PrincipalAccount}",
+            "networkmanager:ManagedBy": "aidevops.amazonaws.com"
+          }
+        },
+        "Effect": "Allow",
+        "Resource": "arn:aws:networkmanager:*:*:network-scope/*",
+        "Sid": "ManageAIDevOpsManagedNetworkScopes"
+      },
+      {
+        "Action": [
+          "networkmanager:GetNetworkScope",
+          "networkmanager:ListNetworkScopePrincipals"
+        ],
+        "Condition": {
+          "StringEquals": {
+            "aws:ResourceAccount": "${aws:PrincipalAccount}"
+          }
+        },
+        "Effect": "Allow",
+        "Resource": "arn:aws:networkmanager:*:*:network-scope/*",
+        "Sid": "ReadAIDevOpsManagedNetworkScopes"
       }
     ],
     "Version": "2012-10-17"
@@ -248,7 +278,51 @@
   "privesc": true,
   "resource_exposure": true,
   "undocumented_actions": false,
-  "unknown_actions": [],
+  "unknown_actions": [
+    {
+      "action": "networkmanager:AssociateNetworkScopePrincipal",
+      "condition": {
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}",
+          "networkmanager:ManagedBy": "aidevops.amazonaws.com"
+        }
+      }
+    },
+    {
+      "action": "networkmanager:DeleteNetworkScope",
+      "condition": {
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}",
+          "networkmanager:ManagedBy": "aidevops.amazonaws.com"
+        }
+      }
+    },
+    {
+      "action": "networkmanager:DisassociateNetworkScopePrincipal",
+      "condition": {
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}",
+          "networkmanager:ManagedBy": "aidevops.amazonaws.com"
+        }
+      }
+    },
+    {
+      "action": "networkmanager:GetNetworkScope",
+      "condition": {
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}"
+        }
+      }
+    },
+    {
+      "action": "networkmanager:ListNetworkScopePrincipals",
+      "condition": {
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}"
+        }
+      }
+    }
+  ],
   "updatedate": "2026-11-09T20:07:07+00:00",
-  "version": "v3"
+  "version": "v4"
 }

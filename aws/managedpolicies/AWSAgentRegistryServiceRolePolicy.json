@@ -6,7 +6,7 @@
     "Permissions management"
   ],
   "arn": "arn:aws:iam::aws:policy/aws-service-role/AWSAgentRegistryServiceRolePolicy",
-  "createdate": "2026-08-21T16:57:22+00:00",
+  "createdate": "2026-12-01T12:47:07+00:00",
   "credentials_exposure": false,
   "data_access": false,
   "deprecated": false,
@@ -100,6 +100,74 @@
         "Effect": "Allow",
         "Resource": "*",
         "Sid": "AllowPublishCloudWatchMetrics"
+      },
+      {
+        "Action": [
+          "bedrock-agentcore:GetAgentRuntime",
+          "bedrock-agentcore:QuarantineAgentRuntime",
+          "bedrock-agentcore:UnquarantineAgentRuntime"
+        ],
+        "Condition": {
+          "StringEquals": {
+            "aws:ResourceAccount": "${aws:PrincipalAccount}"
+          }
+        },
+        "Effect": "Allow",
+        "Resource": "arn:aws:bedrock-agentcore:*:*:runtime/*",
+        "Sid": "AllowAgentRuntimeQuarantine"
+      },
+      {
+        "Action": [
+          "eks:ListClusters"
+        ],
+        "Effect": "Allow",
+        "Resource": "*",
+        "Sid": "AllowEksClusterList"
+      },
+      {
+        "Action": [
+          "eks:ListPodIdentityAssociations"
+        ],
+        "Condition": {
+          "StringEquals": {
+            "aws:ResourceAccount": "${aws:PrincipalAccount}"
+          }
+        },
+        "Effect": "Allow",
+        "Resource": [
+          "arn:aws:eks:*:*:cluster/*"
+        ],
+        "Sid": "AllowEksPodIdentityAssociationList"
+      },
+      {
+        "Action": [
+          "eks:DescribePodIdentityAssociation"
+        ],
+        "Condition": {
+          "StringEquals": {
+            "aws:ResourceAccount": "${aws:PrincipalAccount}"
+          }
+        },
+        "Effect": "Allow",
+        "Resource": [
+          "arn:aws:eks:*:*:podidentityassociation/*/*"
+        ],
+        "Sid": "AllowEksPodIdentityAssociationDescribe"
+      },
+      {
+        "Action": [
+          "bedrock-agentcore:GetGateway"
+        ],
+        "Condition": {
+          "StringEquals": {
+            "aws:ResourceAccount": "${aws:PrincipalAccount}"
+          }
+        },
+        "Effect": "Allow",
+        "Resource": [
+          "arn:aws:bedrock-agentcore:*:*:gateway/*"
+        ],
+        "Sid": "AllowBedrockAgentCoreGatewayRead"
       }
     ],
     "Version": "2012-10-17"
@@ -298,6 +366,72 @@
       "effective_action": "cloudwatch:PutMetricData",
       "privesc": false,
       "resource_exposure": false
+    },
+    {
+      "access_level": "Read",
+      "action": "bedrock-agentcore:GetAgentRuntime",
+      "condition": {
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "bedrock-agentcore:GetAgentRuntime",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "List",
+      "action": "eks:ListClusters",
+      "condition": null,
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "eks:ListClusters",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "List",
+      "action": "eks:ListPodIdentityAssociations",
+      "condition": {
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "eks:ListPodIdentityAssociations",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Read",
+      "action": "eks:DescribePodIdentityAssociation",
+      "condition": {
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "eks:DescribePodIdentityAssociation",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Read",
+      "action": "bedrock-agentcore:GetGateway",
+      "condition": {
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "bedrock-agentcore:GetGateway",
+      "privesc": false,
+      "resource_exposure": false
     }
   ],
   "grantless": false,
@@ -306,7 +440,24 @@
   "privesc": true,
   "resource_exposure": true,
   "undocumented_actions": false,
-  "unknown_actions": [],
+  "unknown_actions": [
+    {
+      "action": "bedrock-agentcore:QuarantineAgentRuntime",
+      "condition": {
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}"
+        }
+      }
+    },
+    {
+      "action": "bedrock-agentcore:UnquarantineAgentRuntime",
+      "condition": {
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}"
+        }
+      }
+    }
+  ],
   "updatedate": "2026-08-21T16:57:22+00:00",
-  "version": "v2"
+  "version": "v3"
 }
