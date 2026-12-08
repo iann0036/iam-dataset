@@ -7,7 +7,7 @@
     "Permissions management"
   ],
   "arn": "arn:aws:iam::aws:policy/AWSApplicationMigrationFullAccess",
-  "createdate": "2026-11-09T08:37:08+00:00",
+  "createdate": "2026-12-08T11:57:07+00:00",
   "credentials_exposure": false,
   "data_access": true,
   "deprecated": false,
@@ -319,6 +319,21 @@
       },
       {
         "Action": [
+          "fsx:DescribeFileSystems"
+        ],
+        "Condition": {
+          "ForAnyValue:StringEquals": {
+            "aws:CalledVia": [
+              "mgn.amazonaws.com"
+            ]
+          }
+        },
+        "Effect": "Allow",
+        "Resource": "*",
+        "Sid": "FSxDescribeFileSystemsViaMgn"
+      },
+      {
+        "Action": [
           "fsx:CreateVolume"
         ],
         "Condition": {
@@ -333,10 +348,45 @@
         },
         "Effect": "Allow",
         "Resource": [
-          "arn:aws:fsx:*:*:volume/*/*",
-          "arn:aws:fsx:*:*:storage-virtual-machine/*/*"
+          "arn:aws:fsx:*:*:volume/*/*"
         ],
         "Sid": "FSxCreateVolume"
+      },
+      {
+        "Action": [
+          "fsx:CreateVolume"
+        ],
+        "Condition": {
+          "ForAnyValue:StringEquals": {
+            "aws:CalledVia": [
+              "mgn.amazonaws.com"
+            ]
+          }
+        },
+        "Effect": "Allow",
+        "Resource": "arn:aws:fsx:*:*:storage-virtual-machine/*/*",
+        "Sid": "FSxCreateVolumeSVM"
+      },
+      {
+        "Action": [
+          "fsx:CreateVolume"
+        ],
+        "Condition": {
+          "ForAnyValue:StringEquals": {
+            "aws:CalledVia": [
+              "mgn.amazonaws.com"
+            ]
+          },
+          "Null": {
+            "aws:ResourceTag/AWSApplicationMigrationServiceManaged": "false"
+          }
+        },
+        "Effect": "Allow",
+        "Resource": [
+          "arn:aws:fsx:*:*:volume/*/*",
+          "arn:aws:fsx:*:*:snapshot/*/*"
+        ],
+        "Sid": "FSxCreateVolumeCloneSource"
       },
       {
         "Action": [
@@ -2438,6 +2488,22 @@
       "resource_exposure": false
     },
     {
+      "access_level": "Read",
+      "action": "fsx:DescribeFileSystems",
+      "condition": {
+        "ForAnyValue:StringEquals": {
+          "aws:CalledVia": [
+            "mgn.amazonaws.com"
+          ]
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "fsx:DescribeFileSystems",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
       "access_level": "Write",
       "action": "fsx:CreateVolume",
       "condition": {
@@ -2448,6 +2514,41 @@
         },
         "Null": {
           "aws:RequestTag/AWSApplicationMigrationServiceManaged": "false"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "fsx:CreateVolume",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Write",
+      "action": "fsx:CreateVolume",
+      "condition": {
+        "ForAnyValue:StringEquals": {
+          "aws:CalledVia": [
+            "mgn.amazonaws.com"
+          ]
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "fsx:CreateVolume",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Write",
+      "action": "fsx:CreateVolume",
+      "condition": {
+        "ForAnyValue:StringEquals": {
+          "aws:CalledVia": [
+            "mgn.amazonaws.com"
+          ]
+        },
+        "Null": {
+          "aws:ResourceTag/AWSApplicationMigrationServiceManaged": "false"
         }
       },
       "credentials_exposure": false,
@@ -2567,5 +2668,5 @@
   "undocumented_actions": false,
   "unknown_actions": [],
   "updatedate": "2026-11-09T08:37:08+00:00",
-  "version": "v15"
+  "version": "v16"
 }
