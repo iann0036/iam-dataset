@@ -7,7 +7,7 @@
     "Permissions management"
   ],
   "arn": "arn:aws:iam::aws:policy/aws-service-role/AmazonConnectSynchronizationServiceRolePolicy",
-  "createdate": "2026-11-06T19:27:07+00:00",
+  "createdate": "2026-12-08T17:27:08+00:00",
   "credentials_exposure": true,
   "data_access": true,
   "deprecated": false,
@@ -73,7 +73,9 @@
           "connect:CreateTrafficDistributionGroup",
           "connect:DeleteTrafficDistributionGroup",
           "connect:GetTrafficDistribution",
-          "connect:UpdateTrafficDistribution"
+          "connect:UpdateTrafficDistribution",
+          "connect:AssociateCustomerProfilesDomain",
+          "connect:DisassociateCustomerProfilesDomain"
         ],
         "Effect": "Deny",
         "Resource": "*",
@@ -424,6 +426,174 @@
         "Effect": "Allow",
         "Resource": "arn:aws:kms:*:*:key/*",
         "Sid": "AllowKmsGrantCreationForQinConnectInstanceAssociationKnowledgeBase"
+      },
+      {
+        "Action": [
+          "profile:ListAccountIntegrations"
+        ],
+        "Effect": "Allow",
+        "Resource": "*",
+        "Sid": "AllowCustomerProfilesListAccountIntegrations"
+      },
+      {
+        "Action": [
+          "profile:CreateDomain",
+          "profile:GetDomain",
+          "profile:UpdateDomain",
+          "profile:DeleteDomain",
+          "profile:GetDomainReplicaDefinition",
+          "profile:GetIntegration",
+          "profile:PutIntegration",
+          "profile:DeleteIntegration",
+          "profile:GetProfileObjectType",
+          "profile:PutProfileObjectType",
+          "profile:DeleteProfileObjectType",
+          "profile:ListProfileObjectTypes",
+          "profile:GetCalculatedAttributeDefinition",
+          "profile:CreateCalculatedAttributeDefinition",
+          "profile:UpdateCalculatedAttributeDefinition",
+          "profile:DeleteCalculatedAttributeDefinition",
+          "profile:ListCalculatedAttributeDefinitions",
+          "profile:GetDomainLayout",
+          "profile:CreateDomainLayout",
+          "profile:UpdateDomainLayout",
+          "profile:DeleteDomainLayout",
+          "profile:ListDomainLayouts",
+          "profile:ListTagsForResource",
+          "profile:TagResource",
+          "profile:UntagResource"
+        ],
+        "Condition": {
+          "StringEquals": {
+            "aws:ResourceAccount": "${aws:PrincipalAccount}"
+          }
+        },
+        "Effect": "Allow",
+        "Resource": [
+          "arn:aws:profile:*:*:domains/*",
+          "arn:aws:profile:*:*:/domains/*"
+        ],
+        "Sid": "AllowCustomerProfilesScopedToDomains"
+      },
+      {
+        "Action": [
+          "iam:CreateServiceLinkedRole"
+        ],
+        "Condition": {
+          "StringEquals": {
+            "iam:AWSServiceName": "profile.amazonaws.com"
+          }
+        },
+        "Effect": "Allow",
+        "Resource": "arn:aws:iam::*:role/aws-service-role/profile.amazonaws.com/AWSServiceRoleForProfile_*",
+        "Sid": "AllowCustomerProfilesServiceLinkedRoleCreation"
+      },
+      {
+        "Action": [
+          "kms:DescribeKey"
+        ],
+        "Condition": {
+          "StringEquals": {
+            "aws:ResourceAccount": "${aws:PrincipalAccount}"
+          },
+          "StringLike": {
+            "kms:ViaService": "profile.*.amazonaws.com"
+          }
+        },
+        "Effect": "Allow",
+        "Resource": "arn:aws:kms:*:*:key/*",
+        "Sid": "AllowKmsKeyValidationForCustomerProfilesReplicaResources"
+      },
+      {
+        "Action": [
+          "kms:CreateGrant"
+        ],
+        "Condition": {
+          "Bool": {
+            "kms:GrantIsForAWSResource": "true"
+          },
+          "ForAllValues:StringEquals": {
+            "kms:EncryptionContextKeys": [
+              "aws:profile:domain"
+            ],
+            "kms:GrantOperations": [
+              "Decrypt",
+              "GenerateDataKey",
+              "RetireGrant"
+            ]
+          },
+          "Null": {
+            "kms:EncryptionContextKeys": "false",
+            "kms:GrantOperations": "false"
+          },
+          "StringEquals": {
+            "aws:ResourceAccount": "${aws:PrincipalAccount}",
+            "kms:GrantConstraintType": "EncryptionContextEquals"
+          },
+          "StringLike": {
+            "kms:ViaService": "profile.*.amazonaws.com"
+          }
+        },
+        "Effect": "Allow",
+        "Resource": "arn:aws:kms:*:*:key/*",
+        "Sid": "AllowKmsGrantCreationForCustomerProfilesDomain"
+      },
+      {
+        "Action": [
+          "kms:CreateGrant"
+        ],
+        "Condition": {
+          "Bool": {
+            "kms:GrantIsForAWSResource": "true"
+          },
+          "ForAllValues:StringEquals": {
+            "kms:EncryptionContextKeys": [
+              "aws:profile:domain"
+            ],
+            "kms:GrantOperations": [
+              "Decrypt"
+            ]
+          },
+          "Null": {
+            "kms:EncryptionContextKeys": "false",
+            "kms:GrantOperations": "false"
+          },
+          "StringEquals": {
+            "aws:ResourceAccount": "${aws:PrincipalAccount}",
+            "kms:GrantConstraintType": "EncryptionContextSubset"
+          },
+          "StringLike": {
+            "kms:ViaService": "profile.*.amazonaws.com"
+          }
+        },
+        "Effect": "Allow",
+        "Resource": "arn:aws:kms:*:*:key/*",
+        "Sid": "AllowKmsGrantCreationForCustomerProfilesAppFlow"
+      },
+      {
+        "Action": [
+          "kms:Decrypt",
+          "kms:GenerateDataKey"
+        ],
+        "Condition": {
+          "ForAllValues:StringEquals": {
+            "kms:EncryptionContextKeys": [
+              "aws:profile:domain"
+            ]
+          },
+          "Null": {
+            "kms:EncryptionContextKeys": "false"
+          },
+          "StringEquals": {
+            "aws:ResourceAccount": "${aws:PrincipalAccount}"
+          },
+          "StringLike": {
+            "kms:ViaService": "profile.*.amazonaws.com"
+          }
+        },
+        "Effect": "Allow",
+        "Resource": "arn:aws:kms:*:*:key/*",
+        "Sid": "AllowKmsCryptoForCustomerProfilesReplicaResources"
       }
     ],
     "Version": "2012-10-17"
@@ -2365,6 +2535,16 @@
       "condition": null,
       "credentials_exposure": false,
       "data_access": false,
+      "effective_action": "connect:ListChildHoursOfOperations",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "List",
+      "action": "connect:List*",
+      "condition": null,
+      "credentials_exposure": false,
+      "data_access": false,
       "effective_action": "connect:ListContactEvaluations",
       "privesc": false,
       "resource_exposure": false
@@ -3325,6 +3505,16 @@
       "condition": null,
       "credentials_exposure": false,
       "data_access": false,
+      "effective_action": "connect:AssociateHoursOfOperations",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Write",
+      "action": "connect:Associate*",
+      "condition": null,
+      "credentials_exposure": false,
+      "data_access": false,
       "effective_action": "connect:AssociateInstanceStorageConfig",
       "privesc": false,
       "resource_exposure": false
@@ -3496,6 +3686,16 @@
       "credentials_exposure": false,
       "data_access": false,
       "effective_action": "connect:DisassociateFlow",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Write",
+      "action": "connect:Disassociate*",
+      "condition": null,
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "connect:DisassociateHoursOfOperations",
       "privesc": false,
       "resource_exposure": false
     },
@@ -5213,6 +5413,515 @@
       "effective_action": "kms:CreateGrant",
       "privesc": true,
       "resource_exposure": true
+    },
+    {
+      "access_level": "List",
+      "action": "profile:ListAccountIntegrations",
+      "condition": null,
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "profile:ListAccountIntegrations",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Write",
+      "action": "profile:CreateDomain",
+      "condition": {
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "profile:CreateDomain",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Read",
+      "action": "profile:GetDomain",
+      "condition": {
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "profile:GetDomain",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Write",
+      "action": "profile:UpdateDomain",
+      "condition": {
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "profile:UpdateDomain",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Write",
+      "action": "profile:DeleteDomain",
+      "condition": {
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "profile:DeleteDomain",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Read",
+      "action": "profile:GetDomainReplicaDefinition",
+      "condition": {
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "profile:GetDomainReplicaDefinition",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Read",
+      "action": "profile:GetIntegration",
+      "condition": {
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "profile:GetIntegration",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Write",
+      "action": "profile:PutIntegration",
+      "condition": {
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "profile:PutIntegration",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Write",
+      "action": "profile:DeleteIntegration",
+      "condition": {
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "profile:DeleteIntegration",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Read",
+      "action": "profile:GetProfileObjectType",
+      "condition": {
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "profile:GetProfileObjectType",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Write",
+      "action": "profile:PutProfileObjectType",
+      "condition": {
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "profile:PutProfileObjectType",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Write",
+      "action": "profile:DeleteProfileObjectType",
+      "condition": {
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "profile:DeleteProfileObjectType",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "List",
+      "action": "profile:ListProfileObjectTypes",
+      "condition": {
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "profile:ListProfileObjectTypes",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Read",
+      "action": "profile:GetCalculatedAttributeDefinition",
+      "condition": {
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "profile:GetCalculatedAttributeDefinition",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Write",
+      "action": "profile:CreateCalculatedAttributeDefinition",
+      "condition": {
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "profile:CreateCalculatedAttributeDefinition",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Write",
+      "action": "profile:UpdateCalculatedAttributeDefinition",
+      "condition": {
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "profile:UpdateCalculatedAttributeDefinition",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Write",
+      "action": "profile:DeleteCalculatedAttributeDefinition",
+      "condition": {
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "profile:DeleteCalculatedAttributeDefinition",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "List",
+      "action": "profile:ListCalculatedAttributeDefinitions",
+      "condition": {
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "profile:ListCalculatedAttributeDefinitions",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Read",
+      "action": "profile:GetDomainLayout",
+      "condition": {
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "profile:GetDomainLayout",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Write",
+      "action": "profile:CreateDomainLayout",
+      "condition": {
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "profile:CreateDomainLayout",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Write",
+      "action": "profile:UpdateDomainLayout",
+      "condition": {
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "profile:UpdateDomainLayout",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Write",
+      "action": "profile:DeleteDomainLayout",
+      "condition": {
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "profile:DeleteDomainLayout",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "List",
+      "action": "profile:ListDomainLayouts",
+      "condition": {
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "profile:ListDomainLayouts",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Read",
+      "action": "profile:ListTagsForResource",
+      "condition": {
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "profile:ListTagsForResource",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Tagging, Write",
+      "action": "profile:TagResource",
+      "condition": {
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "profile:TagResource",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Tagging, Write",
+      "action": "profile:UntagResource",
+      "condition": {
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "profile:UntagResource",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Permissions management",
+      "action": "iam:CreateServiceLinkedRole",
+      "condition": {
+        "StringEquals": {
+          "iam:AWSServiceName": "profile.amazonaws.com"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "iam:CreateServiceLinkedRole",
+      "privesc": true,
+      "resource_exposure": true
+    },
+    {
+      "access_level": "Read",
+      "action": "kms:DescribeKey",
+      "condition": {
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}"
+        },
+        "StringLike": {
+          "kms:ViaService": "profile.*.amazonaws.com"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "kms:DescribeKey",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Permissions management, Write",
+      "action": "kms:CreateGrant",
+      "condition": {
+        "Bool": {
+          "kms:GrantIsForAWSResource": "true"
+        },
+        "ForAllValues:StringEquals": {
+          "kms:EncryptionContextKeys": [
+            "aws:profile:domain"
+          ],
+          "kms:GrantOperations": [
+            "Decrypt",
+            "GenerateDataKey",
+            "RetireGrant"
+          ]
+        },
+        "Null": {
+          "kms:EncryptionContextKeys": "false",
+          "kms:GrantOperations": "false"
+        },
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}",
+          "kms:GrantConstraintType": "EncryptionContextEquals"
+        },
+        "StringLike": {
+          "kms:ViaService": "profile.*.amazonaws.com"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": true,
+      "effective_action": "kms:CreateGrant",
+      "privesc": true,
+      "resource_exposure": true
+    },
+    {
+      "access_level": "Permissions management, Write",
+      "action": "kms:CreateGrant",
+      "condition": {
+        "Bool": {
+          "kms:GrantIsForAWSResource": "true"
+        },
+        "ForAllValues:StringEquals": {
+          "kms:EncryptionContextKeys": [
+            "aws:profile:domain"
+          ],
+          "kms:GrantOperations": [
+            "Decrypt"
+          ]
+        },
+        "Null": {
+          "kms:EncryptionContextKeys": "false",
+          "kms:GrantOperations": "false"
+        },
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}",
+          "kms:GrantConstraintType": "EncryptionContextSubset"
+        },
+        "StringLike": {
+          "kms:ViaService": "profile.*.amazonaws.com"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": true,
+      "effective_action": "kms:CreateGrant",
+      "privesc": true,
+      "resource_exposure": true
+    },
+    {
+      "access_level": "Write",
+      "action": "kms:Decrypt",
+      "condition": {
+        "ForAllValues:StringEquals": {
+          "kms:EncryptionContextKeys": [
+            "aws:profile:domain"
+          ]
+        },
+        "Null": {
+          "kms:EncryptionContextKeys": "false"
+        },
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}"
+        },
+        "StringLike": {
+          "kms:ViaService": "profile.*.amazonaws.com"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "kms:Decrypt",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Write",
+      "action": "kms:GenerateDataKey",
+      "condition": {
+        "ForAllValues:StringEquals": {
+          "kms:EncryptionContextKeys": [
+            "aws:profile:domain"
+          ]
+        },
+        "Null": {
+          "kms:EncryptionContextKeys": "false"
+        },
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}"
+        },
+        "StringLike": {
+          "kms:ViaService": "profile.*.amazonaws.com"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "kms:GenerateDataKey",
+      "privesc": false,
+      "resource_exposure": false
     }
   ],
   "grantless": false,
@@ -5222,6 +5931,6 @@
   "resource_exposure": true,
   "undocumented_actions": false,
   "unknown_actions": [],
-  "updatedate": "2026-11-06T19:27:07+00:00",
-  "version": "v8"
+  "updatedate": "2026-12-08T17:27:08+00:00",
+  "version": "v9"
 }

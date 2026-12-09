@@ -2646,6 +2646,182 @@
     "service_name": "Account access manager"
   },
   {
+    "conditions": [],
+    "prefix": "account-resolution-center",
+    "privileges": [
+      {
+        "access_level": "Write",
+        "description": "Grants permission to choose whether to keep or delete resources identified for review",
+        "privilege": "BatchUpdateResourceDecision",
+        "resource_types": [
+          {
+            "condition_keys": [],
+            "dependent_actions": [],
+            "resource_type": ""
+          }
+        ]
+      },
+      {
+        "access_level": "Write",
+        "description": "Grants permission to create a support case to request a review",
+        "privilege": "CreateCase",
+        "resource_types": [
+          {
+            "condition_keys": [],
+            "dependent_actions": [],
+            "resource_type": ""
+          }
+        ]
+      },
+      {
+        "access_level": "Read",
+        "description": "Grants permission to get the details and steps of a required action",
+        "privilege": "GetAction",
+        "resource_types": [
+          {
+            "condition_keys": [],
+            "dependent_actions": [],
+            "resource_type": ""
+          }
+        ]
+      },
+      {
+        "access_level": "Read",
+        "description": "Grants permission to get the progress and results of a resource deletion",
+        "privilege": "GetResourceDeletion",
+        "resource_types": [
+          {
+            "condition_keys": [],
+            "dependent_actions": [],
+            "resource_type": ""
+          }
+        ]
+      },
+      {
+        "access_level": "Read",
+        "description": "Grants permission to get the progress and counts of a resource discovery",
+        "privilege": "GetResourceDiscovery",
+        "resource_types": [
+          {
+            "condition_keys": [],
+            "dependent_actions": [],
+            "resource_type": ""
+          }
+        ]
+      },
+      {
+        "access_level": "List",
+        "description": "Grants permission to list the actions required to resolve restrictions on an account",
+        "privilege": "ListActions",
+        "resource_types": [
+          {
+            "condition_keys": [],
+            "dependent_actions": [],
+            "resource_type": ""
+          }
+        ]
+      },
+      {
+        "access_level": "List",
+        "description": "Grants permission to list the resources that deleting the resources marked for deletion would also delete, such as the resources in a CloudFormation stack or the instances in an Auto Scaling group",
+        "privilege": "ListAffectedResources",
+        "resource_types": [
+          {
+            "condition_keys": [],
+            "dependent_actions": [],
+            "resource_type": ""
+          }
+        ]
+      },
+      {
+        "access_level": "List",
+        "description": "Grants permission to list the account resolution support cases for an account",
+        "privilege": "ListCases",
+        "resource_types": [
+          {
+            "condition_keys": [],
+            "dependent_actions": [],
+            "resource_type": ""
+          }
+        ]
+      },
+      {
+        "access_level": "List",
+        "description": "Grants permission to list the documents submitted for account resolution",
+        "privilege": "ListDocuments",
+        "resource_types": [
+          {
+            "condition_keys": [],
+            "dependent_actions": [],
+            "resource_type": ""
+          }
+        ]
+      },
+      {
+        "access_level": "List",
+        "description": "Grants permission to list the resources identified for review in an account",
+        "privilege": "ListResources",
+        "resource_types": [
+          {
+            "condition_keys": [],
+            "dependent_actions": [],
+            "resource_type": ""
+          }
+        ]
+      },
+      {
+        "access_level": "Write",
+        "description": "Grants permission to start resolving a required action",
+        "privilege": "StartAccountResolution",
+        "resource_types": [
+          {
+            "condition_keys": [],
+            "dependent_actions": [],
+            "resource_type": ""
+          }
+        ]
+      },
+      {
+        "access_level": "Write",
+        "description": "Grants permission to start deleting the resources chosen for deletion",
+        "privilege": "StartResourceDeletion",
+        "resource_types": [
+          {
+            "condition_keys": [],
+            "dependent_actions": [],
+            "resource_type": ""
+          }
+        ]
+      },
+      {
+        "access_level": "Write",
+        "description": "Grants permission to start identifying resources in an account that need review",
+        "privilege": "StartResourceDiscovery",
+        "resource_types": [
+          {
+            "condition_keys": [],
+            "dependent_actions": [],
+            "resource_type": ""
+          }
+        ]
+      },
+      {
+        "access_level": "Write",
+        "description": "Grants permission to verify a step of a required action that is completed outside the account resolution flow",
+        "privilege": "UpdateResolution",
+        "resource_types": [
+          {
+            "condition_keys": [],
+            "dependent_actions": [],
+            "resource_type": ""
+          }
+        ]
+      }
+    ],
+    "resources": [],
+    "service_name": "AWS Account Resolution Center"
+  },
+  {
     "conditions": [
       {
         "condition": "acm:CertificateAuthority",
@@ -25267,6 +25443,7 @@
               "aws:TagKeys"
             ],
             "dependent_actions": [
+              "appstream:TagResource",
               "iam:PassRole"
             ],
             "resource_type": ""
@@ -42492,7 +42669,9 @@
             "condition_keys": [
               "aws:ResourceTag/${TagKey}"
             ],
-            "dependent_actions": [],
+            "dependent_actions": [
+              "iam:PassRole"
+            ],
             "resource_type": "Appliance*"
           }
         ]
@@ -61598,12 +61777,22 @@
       },
       {
         "condition": "cases:CreatedBy",
-        "description": "Filters access by who created the the resource (user ARN or custom entity)",
+        "description": "Filters access by who created the resource (user ARN or custom entity)",
         "type": "String"
+      },
+      {
+        "condition": "cases:IsBatchAction",
+        "description": "Filters access by whether the action is a batch operation",
+        "type": "Bool"
       },
       {
         "condition": "cases:RelatedItemType",
         "description": "Filters access by the type of related item. Possible values: Contact, Comment, File, Sla, ConnectCase, Custom",
+        "type": "String"
+      },
+      {
+        "condition": "cases:SearchTag/${TagKey}",
+        "description": "Filters access by the tag key-value pairs in the search filter of the request",
         "type": "String"
       },
       {
@@ -61736,6 +61925,13 @@
             ],
             "dependent_actions": [],
             "resource_type": "Domain*"
+          },
+          {
+            "condition_keys": [
+              "aws:ResourceTag/${TagKey}"
+            ],
+            "dependent_actions": [],
+            "resource_type": "Field"
           }
         ]
       },
@@ -61789,6 +61985,13 @@
               "aws:ResourceTag/${TagKey}"
             ],
             "dependent_actions": [],
+            "resource_type": "Field"
+          },
+          {
+            "condition_keys": [
+              "aws:ResourceTag/${TagKey}"
+            ],
+            "dependent_actions": [],
             "resource_type": "Layout*"
           }
         ]
@@ -61801,6 +62004,7 @@
           {
             "condition_keys": [
               "aws:ResourceTag/${TagKey}",
+              "cases:IsBatchAction",
               "connect:UserArn"
             ],
             "dependent_actions": [],
@@ -61809,6 +62013,7 @@
           {
             "condition_keys": [
               "aws:ResourceTag/${TagKey}",
+              "cases:IsBatchAction",
               "connect:UserArn"
             ],
             "dependent_actions": [],
@@ -61817,7 +62022,17 @@
           {
             "condition_keys": [
               "aws:ResourceTag/${TagKey}",
+              "cases:IsBatchAction",
+              "connect:UserArn"
+            ],
+            "dependent_actions": [],
+            "resource_type": "Field"
+          },
+          {
+            "condition_keys": [
+              "aws:ResourceTag/${TagKey}",
               "cases:CreatedBy",
+              "cases:IsBatchAction",
               "cases:RelatedItemType",
               "connect:UserArn"
             ],
@@ -61836,6 +62051,13 @@
               "aws:ResourceTag/${TagKey}"
             ],
             "dependent_actions": [],
+            "resource_type": "CaseRule"
+          },
+          {
+            "condition_keys": [
+              "aws:ResourceTag/${TagKey}"
+            ],
+            "dependent_actions": [],
             "resource_type": "Domain*"
           },
           {
@@ -61843,7 +62065,14 @@
               "aws:ResourceTag/${TagKey}"
             ],
             "dependent_actions": [],
-            "resource_type": "Layout*"
+            "resource_type": "Field"
+          },
+          {
+            "condition_keys": [
+              "aws:ResourceTag/${TagKey}"
+            ],
+            "dependent_actions": [],
+            "resource_type": "Layout"
           },
           {
             "condition_keys": [
@@ -62054,7 +62283,7 @@
       },
       {
         "access_level": "Read",
-        "description": "Grants permission to retrieve information about the case event configuraton in the case domain",
+        "description": "Grants permission to retrieve information about the case event configuration in the case domain",
         "privilege": "GetCaseEventConfiguration",
         "resource_types": [
           {
@@ -62098,6 +62327,27 @@
             ],
             "dependent_actions": [],
             "resource_type": "Layout*"
+          }
+        ]
+      },
+      {
+        "access_level": "Read",
+        "description": "Grants permission to get the merge status of a case in the case domain",
+        "privilege": "GetMergeCasesStatus",
+        "resource_types": [
+          {
+            "condition_keys": [
+              "aws:ResourceTag/${TagKey}"
+            ],
+            "dependent_actions": [],
+            "resource_type": "Case*"
+          },
+          {
+            "condition_keys": [
+              "aws:ResourceTag/${TagKey}"
+            ],
+            "dependent_actions": [],
+            "resource_type": "Domain*"
           }
         ]
       },
@@ -62152,7 +62402,7 @@
       },
       {
         "access_level": "List",
-        "description": "Grants permission to list all domains in the aws account",
+        "description": "Grants permission to list all domains in the AWS account",
         "privilege": "ListDomains",
         "resource_types": [
           {
@@ -62248,6 +62498,13 @@
             ],
             "dependent_actions": [],
             "resource_type": "Domain*"
+          },
+          {
+            "condition_keys": [
+              "aws:ResourceTag/${TagKey}"
+            ],
+            "dependent_actions": [],
+            "resource_type": "Field"
           }
         ]
       },
@@ -62272,10 +62529,19 @@
         "resource_types": [
           {
             "condition_keys": [
-              "aws:ResourceTag/${TagKey}"
+              "aws:ResourceTag/${TagKey}",
+              "cases:SearchTag/${TagKey}"
             ],
             "dependent_actions": [],
             "resource_type": "Domain*"
+          },
+          {
+            "condition_keys": [
+              "aws:ResourceTag/${TagKey}",
+              "cases:SearchTag/${TagKey}"
+            ],
+            "dependent_actions": [],
+            "resource_type": "Field"
           }
         ]
       },
@@ -62297,6 +62563,39 @@
             ],
             "dependent_actions": [],
             "resource_type": "Domain*"
+          }
+        ]
+      },
+      {
+        "access_level": "Write",
+        "description": "Grants permission to merge cases in the case domain",
+        "privilege": "StartMergeCases",
+        "resource_types": [
+          {
+            "condition_keys": [
+              "aws:ResourceTag/${TagKey}",
+              "connect:UserArn"
+            ],
+            "dependent_actions": [],
+            "resource_type": "Case*"
+          },
+          {
+            "condition_keys": [
+              "aws:ResourceTag/${TagKey}",
+              "connect:UserArn"
+            ],
+            "dependent_actions": [],
+            "resource_type": "Domain*"
+          },
+          {
+            "condition_keys": [
+              "aws:ResourceTag/${TagKey}",
+              "cases:CreatedBy",
+              "cases:RelatedItemType",
+              "connect:UserArn"
+            ],
+            "dependent_actions": [],
+            "resource_type": "RelatedItem*"
           }
         ]
       },
@@ -62445,6 +62744,7 @@
           {
             "condition_keys": [
               "aws:ResourceTag/${TagKey}",
+              "cases:IsBatchAction",
               "connect:UserArn"
             ],
             "dependent_actions": [],
@@ -62453,6 +62753,7 @@
           {
             "condition_keys": [
               "aws:ResourceTag/${TagKey}",
+              "cases:IsBatchAction",
               "connect:UserArn"
             ],
             "dependent_actions": [],
@@ -62461,6 +62762,7 @@
           {
             "condition_keys": [
               "aws:ResourceTag/${TagKey}",
+              "cases:IsBatchAction",
               "connect:UserArn"
             ],
             "dependent_actions": [],
@@ -62486,6 +62788,13 @@
             ],
             "dependent_actions": [],
             "resource_type": "Domain*"
+          },
+          {
+            "condition_keys": [
+              "aws:ResourceTag/${TagKey}"
+            ],
+            "dependent_actions": [],
+            "resource_type": "Field"
           }
         ]
       },
@@ -62527,6 +62836,13 @@
               "aws:ResourceTag/${TagKey}"
             ],
             "dependent_actions": [],
+            "resource_type": "Field"
+          },
+          {
+            "condition_keys": [
+              "aws:ResourceTag/${TagKey}"
+            ],
+            "dependent_actions": [],
             "resource_type": "Layout*"
           }
         ]
@@ -62552,6 +62868,13 @@
           },
           {
             "condition_keys": [
+              "aws:ResourceTag/${TagKey}"
+            ],
+            "dependent_actions": [],
+            "resource_type": "Field"
+          },
+          {
+            "condition_keys": [
               "aws:ResourceTag/${TagKey}",
               "cases:CreatedBy",
               "cases:RelatedItemType"
@@ -62571,7 +62894,28 @@
               "aws:ResourceTag/${TagKey}"
             ],
             "dependent_actions": [],
+            "resource_type": "CaseRule"
+          },
+          {
+            "condition_keys": [
+              "aws:ResourceTag/${TagKey}"
+            ],
+            "dependent_actions": [],
             "resource_type": "Domain*"
+          },
+          {
+            "condition_keys": [
+              "aws:ResourceTag/${TagKey}"
+            ],
+            "dependent_actions": [],
+            "resource_type": "Field"
+          },
+          {
+            "condition_keys": [
+              "aws:ResourceTag/${TagKey}"
+            ],
+            "dependent_actions": [],
+            "resource_type": "Layout"
           },
           {
             "condition_keys": [
@@ -81717,18 +82061,6 @@
       },
       {
         "access_level": "Write",
-        "description": "Grants permission to create an ingestion endpoint",
-        "privilege": "CreateIngestionEndpoint",
-        "resource_types": [
-          {
-            "condition_keys": [],
-            "dependent_actions": [],
-            "resource_type": ""
-          }
-        ]
-      },
-      {
-        "access_level": "Write",
         "description": "Grants permission to create an integration",
         "privilege": "CreateIntegration",
         "resource_types": [
@@ -82068,20 +82400,6 @@
             ],
             "dependent_actions": [],
             "resource_type": "experiment*"
-          }
-        ]
-      },
-      {
-        "access_level": "Write",
-        "description": "Grants permission to delete an ingestion endpoint",
-        "privilege": "DeleteIngestionEndpoint",
-        "resource_types": [
-          {
-            "condition_keys": [
-              "aws:ResourceTag/${TagKey}"
-            ],
-            "dependent_actions": [],
-            "resource_type": "ingestion-endpoint*"
           }
         ]
       },
@@ -82613,20 +82931,6 @@
             ],
             "dependent_actions": [],
             "resource_type": "experiment*"
-          }
-        ]
-      },
-      {
-        "access_level": "Read",
-        "description": "Grants permission to get an ingestion endpoint",
-        "privilege": "GetIngestionEndpoint",
-        "resource_types": [
-          {
-            "condition_keys": [
-              "aws:ResourceTag/${TagKey}"
-            ],
-            "dependent_actions": [],
-            "resource_type": "ingestion-endpoint*"
           }
         ]
       },
@@ -83165,18 +83469,6 @@
             "condition_keys": [
               "cloudwatch:HasAccessGrant"
             ],
-            "dependent_actions": [],
-            "resource_type": ""
-          }
-        ]
-      },
-      {
-        "access_level": "List",
-        "description": "Grants permission to list ingestion endpoints",
-        "privilege": "ListIngestionEndpoints",
-        "resource_types": [
-          {
-            "condition_keys": [],
             "dependent_actions": [],
             "resource_type": ""
           }
@@ -84544,20 +84836,6 @@
       },
       {
         "access_level": "Write",
-        "description": "Grants permission to update an ingestion endpoint",
-        "privilege": "UpdateIngestionEndpoint",
-        "resource_types": [
-          {
-            "condition_keys": [
-              "aws:ResourceTag/${TagKey}"
-            ],
-            "dependent_actions": [],
-            "resource_type": "ingestion-endpoint*"
-          }
-        ]
-      },
-      {
-        "access_level": "Write",
         "description": "Grants permission to update an integration",
         "privilege": "UpdateIntegration",
         "resource_types": [
@@ -84947,13 +85225,6 @@
           "aws:ResourceTag/${TagKey}"
         ],
         "resource": "experiment"
-      },
-      {
-        "arn": "arn:${Partition}:cloudwatch:${Region}:${Account}:ingestion-endpoint/${IngestionEndpointName}/${IngestionEndpointId}",
-        "condition_keys": [
-          "aws:ResourceTag/${TagKey}"
-        ],
-        "resource": "ingestion-endpoint"
       },
       {
         "arn": "arn:${Partition}:cloudwatch:${Region}:${Account}:insight-rule/${InsightRuleName}",
@@ -101531,6 +101802,29 @@
       },
       {
         "access_level": "Write",
+        "description": "Grants permission to associate parent hours of operation with a child hours of operation in an Amazon Connect instance",
+        "privilege": "AssociateHoursOfOperations",
+        "resource_types": [
+          {
+            "condition_keys": [
+              "aws:ResourceTag/${TagKey}",
+              "connect:InstanceId"
+            ],
+            "dependent_actions": [],
+            "resource_type": "hours-of-operation*"
+          },
+          {
+            "condition_keys": [
+              "aws:ResourceTag/${TagKey}",
+              "connect:InstanceId"
+            ],
+            "dependent_actions": [],
+            "resource_type": "instance*"
+          }
+        ]
+      },
+      {
+        "access_level": "Write",
         "description": "Grants permission to associate instance storage for an existing Amazon Connect instance",
         "privilege": "AssociateInstanceStorageConfig",
         "resource_types": [
@@ -104165,6 +104459,29 @@
       },
       {
         "access_level": "Write",
+        "description": "Grants permission to disassociate parent hours of operation from a child hours of operation in an Amazon Connect instance",
+        "privilege": "DisassociateHoursOfOperations",
+        "resource_types": [
+          {
+            "condition_keys": [
+              "aws:ResourceTag/${TagKey}",
+              "connect:InstanceId"
+            ],
+            "dependent_actions": [],
+            "resource_type": "hours-of-operation*"
+          },
+          {
+            "condition_keys": [
+              "aws:ResourceTag/${TagKey}",
+              "connect:InstanceId"
+            ],
+            "dependent_actions": [],
+            "resource_type": "instance*"
+          }
+        ]
+      },
+      {
+        "access_level": "Write",
         "description": "Grants permission to disassociate instance storage for an existing Amazon Connect instance",
         "privilege": "DisassociateInstanceStorageConfig",
         "resource_types": [
@@ -104886,6 +105203,29 @@
         "description": "Grants permission to view the Lex bots of an existing Amazon Connect instance",
         "privilege": "ListBots",
         "resource_types": [
+          {
+            "condition_keys": [
+              "aws:ResourceTag/${TagKey}",
+              "connect:InstanceId"
+            ],
+            "dependent_actions": [],
+            "resource_type": "instance*"
+          }
+        ]
+      },
+      {
+        "access_level": "List",
+        "description": "Grants permission to list the child hours of operation of a parent hours of operation in an Amazon Connect instance",
+        "privilege": "ListChildHoursOfOperations",
+        "resource_types": [
+          {
+            "condition_keys": [
+              "aws:ResourceTag/${TagKey}",
+              "connect:InstanceId"
+            ],
+            "dependent_actions": [],
+            "resource_type": "hours-of-operation*"
+          },
           {
             "condition_keys": [
               "aws:ResourceTag/${TagKey}",
@@ -106614,10 +106954,11 @@
           {
             "condition_keys": [
               "aws:ResourceTag/${TagKey}",
-              "connect:InstanceId"
+              "connect:InstanceId",
+              "connect:SearchTag/${TagKey}"
             ],
             "dependent_actions": [],
-            "resource_type": "workspace*"
+            "resource_type": "instance*"
           }
         ]
       },
@@ -106656,11 +106997,10 @@
         "resource_types": [
           {
             "condition_keys": [
-              "aws:ResourceTag/${TagKey}",
               "connect:InstanceId"
             ],
             "dependent_actions": [],
-            "resource_type": "instance*"
+            "resource_type": ""
           }
         ]
       },
@@ -136505,12 +136845,12 @@
       },
       {
         "condition": "ec2:Attribute",
-        "description": "Filters access by an attribute of a resource",
+        "description": "Filters access by an attribute of a resource, this condition key is only present when updating a single attribute",
         "type": "String"
       },
       {
         "condition": "ec2:Attribute/${AttributeName}",
-        "description": "Filters access by an attribute being set on a resource",
+        "description": "Filters access by an attribute being set on a resource. This condition key only supports primitive top-level fields",
         "type": "String"
       },
       {
@@ -137334,6 +137674,23 @@
         "access_level": "Write",
         "description": "Grants permission to accept a transit gateway peering attachment request",
         "privilege": "AcceptTransitGatewayPeeringAttachment",
+        "resource_types": [
+          {
+            "condition_keys": [
+              "aws:ResourceTag/${TagKey}",
+              "ec2:Region",
+              "ec2:ResourceTag/${TagKey}",
+              "ec2:transitGatewayAttachmentId"
+            ],
+            "dependent_actions": [],
+            "resource_type": "transit-gateway-attachment*"
+          }
+        ]
+      },
+      {
+        "access_level": "Write",
+        "description": "Grants permission to accept a transit gateway SSE Connect attachment request",
+        "privilege": "AcceptTransitGatewaySseConnectAttachment",
         "resource_types": [
           {
             "condition_keys": [
@@ -139124,13 +139481,21 @@
         "resource_types": [
           {
             "condition_keys": [
-              "aws:RequestTag/${TagKey}",
-              "aws:TagKeys",
+              "ec2:InstanceType",
               "ec2:Region"
             ],
             "dependent_actions": [
               "ec2:CreateTags"
             ],
+            "resource_type": "capacity-reservation"
+          },
+          {
+            "condition_keys": [
+              "aws:RequestTag/${TagKey}",
+              "aws:TagKeys",
+              "ec2:Region"
+            ],
+            "dependent_actions": [],
             "resource_type": "capacity-reservation-fleet*"
           }
         ]
@@ -143061,6 +143426,35 @@
       },
       {
         "access_level": "Write",
+        "description": "Grants permission to create a network function attachment that connects a transit gateway to a Gateway Load Balancer endpoint service",
+        "privilege": "CreateTransitGatewayNetworkFunctionAttachment",
+        "resource_types": [
+          {
+            "condition_keys": [
+              "aws:ResourceTag/${TagKey}",
+              "ec2:Region",
+              "ec2:ResourceTag/${TagKey}",
+              "ec2:transitGatewayId"
+            ],
+            "dependent_actions": [
+              "ec2:CreateTags"
+            ],
+            "resource_type": "transit-gateway*"
+          },
+          {
+            "condition_keys": [
+              "aws:RequestTag/${TagKey}",
+              "aws:TagKeys",
+              "ec2:Region",
+              "ec2:transitGatewayAttachmentId"
+            ],
+            "dependent_actions": [],
+            "resource_type": "transit-gateway-attachment*"
+          }
+        ]
+      },
+      {
+        "access_level": "Write",
         "description": "Grants permission to request a transit gateway peering attachment between a requester and accepter transit gateway",
         "privilege": "CreateTransitGatewayPeeringAttachment",
         "resource_types": [
@@ -143710,7 +144104,7 @@
               "ec2:Region",
               "ec2:VpceMultiRegion",
               "ec2:VpceServicePrivateDnsName",
-              "ec2:VpceServiceRegion"
+              "ec2:VpceSupportedRegion"
             ],
             "dependent_actions": [
               "ec2:CreateTags"
@@ -146334,6 +146728,23 @@
             ],
             "dependent_actions": [],
             "resource_type": "transit-gateway-multicast-domain*"
+          }
+        ]
+      },
+      {
+        "access_level": "Write",
+        "description": "Grants permission to delete a transit gateway network function attachment",
+        "privilege": "DeleteTransitGatewayNetworkFunctionAttachment",
+        "resource_types": [
+          {
+            "condition_keys": [
+              "aws:ResourceTag/${TagKey}",
+              "ec2:Region",
+              "ec2:ResourceTag/${TagKey}",
+              "ec2:transitGatewayAttachmentId"
+            ],
+            "dependent_actions": [],
+            "resource_type": "transit-gateway-attachment*"
           }
         ]
       },
@@ -149254,6 +149665,20 @@
       },
       {
         "access_level": "List",
+        "description": "Grants permission to describe one or more transit gateway network function attachments",
+        "privilege": "DescribeTransitGatewayNetworkFunctionAttachments",
+        "resource_types": [
+          {
+            "condition_keys": [
+              "ec2:Region"
+            ],
+            "dependent_actions": [],
+            "resource_type": ""
+          }
+        ]
+      },
+      {
+        "access_level": "List",
         "description": "Grants permission to describe one or more transit gateway peering attachments",
         "privilege": "DescribeTransitGatewayPeeringAttachments",
         "resource_types": [
@@ -151595,6 +152020,62 @@
             ],
             "dependent_actions": [],
             "resource_type": "verified-access-instance*"
+          }
+        ]
+      },
+      {
+        "access_level": "Write",
+        "description": "Grants permission to fail over a Multi-AZ volume, or all Multi-AZ volumes attached to an instance, to their standby Availability Zone",
+        "privilege": "FailoverVolumes",
+        "resource_types": [
+          {
+            "condition_keys": [
+              "aws:ResourceTag/${TagKey}",
+              "ec2:AvailabilityZone",
+              "ec2:AvailabilityZoneId",
+              "ec2:CpuOptionsAmdSevSnp",
+              "ec2:EbsOptimized",
+              "ec2:InstanceAutoRecovery",
+              "ec2:InstanceBandwidthWeighting",
+              "ec2:InstanceID",
+              "ec2:InstanceMarketType",
+              "ec2:InstanceMetadataTags",
+              "ec2:InstanceProfile",
+              "ec2:InstanceType",
+              "ec2:ManagedResourceOperator",
+              "ec2:MetadataHttpEndpoint",
+              "ec2:MetadataHttpPutResponseHopLimit",
+              "ec2:MetadataHttpTokens",
+              "ec2:PlacementGroup",
+              "ec2:ProductCode",
+              "ec2:Region",
+              "ec2:ResourceTag/${TagKey}",
+              "ec2:RootDeviceType",
+              "ec2:Tenancy"
+            ],
+            "dependent_actions": [],
+            "resource_type": "instance"
+          },
+          {
+            "condition_keys": [
+              "aws:ResourceTag/${TagKey}",
+              "ec2:AvailabilityZone",
+              "ec2:AvailabilityZoneId",
+              "ec2:Encrypted",
+              "ec2:ManagedResourceOperator",
+              "ec2:ParentSnapshot",
+              "ec2:ParentVolume",
+              "ec2:Region",
+              "ec2:ResourceTag/${TagKey}",
+              "ec2:VolumeID",
+              "ec2:VolumeInitializationRate",
+              "ec2:VolumeIops",
+              "ec2:VolumeSize",
+              "ec2:VolumeThroughput",
+              "ec2:VolumeType"
+            ],
+            "dependent_actions": [],
+            "resource_type": "volume*"
           }
         ]
       },
@@ -154895,6 +155376,25 @@
       },
       {
         "access_level": "Write",
+        "description": "Grants permission to add Availability Zones to or remove Availability Zones from a transit gateway network function attachment",
+        "privilege": "ModifyTransitGatewayNetworkFunctionAttachment",
+        "resource_types": [
+          {
+            "condition_keys": [
+              "aws:ResourceTag/${TagKey}",
+              "ec2:Attribute",
+              "ec2:Attribute/${AttributeName}",
+              "ec2:Region",
+              "ec2:ResourceTag/${TagKey}",
+              "ec2:transitGatewayAttachmentId"
+            ],
+            "dependent_actions": [],
+            "resource_type": "transit-gateway-attachment*"
+          }
+        ]
+      },
+      {
+        "access_level": "Write",
         "description": "Grants permission to modify a transit gateway policy table entry",
         "privilege": "ModifyTransitGatewayPolicyTableEntry",
         "resource_types": [
@@ -156077,6 +156577,23 @@
       },
       {
         "access_level": "Write",
+        "description": "Grants permission to reject a transit gateway SSE Connect attachment request",
+        "privilege": "RejectTransitGatewaySseConnectAttachment",
+        "resource_types": [
+          {
+            "condition_keys": [
+              "aws:ResourceTag/${TagKey}",
+              "ec2:Region",
+              "ec2:ResourceTag/${TagKey}",
+              "ec2:transitGatewayAttachmentId"
+            ],
+            "dependent_actions": [],
+            "resource_type": "transit-gateway-attachment*"
+          }
+        ]
+      },
+      {
+        "access_level": "Write",
         "description": "Grants permission to reject a request to attach a VPC to a transit gateway",
         "privilege": "RejectTransitGatewayVpcAttachment",
         "resource_types": [
@@ -156674,7 +157191,6 @@
               "aws:ResourceTag/${TagKey}",
               "ec2:AllocationId",
               "ec2:Attribute",
-              "ec2:Attribute/${AttributeName}",
               "ec2:Domain",
               "ec2:PublicIpAddress",
               "ec2:Region",
@@ -156708,7 +157224,6 @@
             "condition_keys": [
               "aws:ResourceTag/${TagKey}",
               "ec2:Attribute",
-              "ec2:Attribute/${AttributeName}",
               "ec2:Owner",
               "ec2:Public",
               "ec2:Region",
@@ -156728,7 +157243,6 @@
             "condition_keys": [
               "aws:ResourceTag/${TagKey}",
               "ec2:Attribute",
-              "ec2:Attribute/${AttributeName}",
               "ec2:ImageID",
               "ec2:ImageType",
               "ec2:ImageWatermarkKeys",
@@ -156807,7 +157321,6 @@
             "condition_keys": [
               "aws:ResourceTag/${TagKey}",
               "ec2:Attribute",
-              "ec2:Attribute/${AttributeName}",
               "ec2:Owner",
               "ec2:ParentVolume",
               "ec2:Region",
@@ -209211,6 +209724,18 @@
       },
       {
         "access_level": "Read",
+        "description": "Grants permission to retrieve lifecycle information for AWS services",
+        "privilege": "DescribeServiceLifecycle",
+        "resource_types": [
+          {
+            "condition_keys": [],
+            "dependent_actions": [],
+            "resource_type": ""
+          }
+        ]
+      },
+      {
+        "access_level": "Read",
         "description": "Grants permission to retrieve the resource tag keys configured for an account",
         "privilege": "DescribeTagKeys",
         "resource_types": [
@@ -220542,6 +221067,18 @@
             "condition_keys": [
               "aws:ResourceTag/${TagKey}"
             ],
+            "dependent_actions": [],
+            "resource_type": ""
+          }
+        ]
+      },
+      {
+        "access_level": "Read",
+        "description": "Grants permission to get an e-invoice document in a standard e-invoicing format",
+        "privilege": "GetEinvoiceDocument",
+        "resource_types": [
+          {
+            "condition_keys": [],
             "dependent_actions": [],
             "resource_type": ""
           }
@@ -257965,11 +258502,6 @@
           "aws:ResourceTag/${TagKey}"
         ],
         "resource": "LoadBalancer"
-      },
-      {
-        "arn": "arn:${Partition}:lightsail:${Region}:${Account}:LoadBalancerTlsCertificate/${Id}",
-        "condition_keys": [],
-        "resource": "LoadBalancerTlsCertificate"
       },
       {
         "arn": "arn:${Partition}:lightsail:${Region}:${Account}:RelationalDatabase/${Id}",
@@ -314898,9 +315430,7 @@
               "aws:ResourceTag/${TagKey}",
               "aws:TagKeys"
             ],
-            "dependent_actions": [
-              "proton:TagResource"
-            ],
+            "dependent_actions": [],
             "resource_type": "service-template*"
           }
         ]
@@ -342170,6 +342700,32 @@
       },
       {
         "access_level": "Read",
+        "description": "Grants permission to get the resilience score of a service, or its score under a proposed scoring configuration",
+        "privilege": "GetResilienceScore",
+        "resource_types": [
+          {
+            "condition_keys": [
+              "aws:ResourceTag/${TagKey}"
+            ],
+            "dependent_actions": [],
+            "resource_type": "service*"
+          }
+        ]
+      },
+      {
+        "access_level": "Read",
+        "description": "Grants permission to get the active resilience scoring configuration for the account",
+        "privilege": "GetScoringConfiguration",
+        "resource_types": [
+          {
+            "condition_keys": [],
+            "dependent_actions": [],
+            "resource_type": ""
+          }
+        ]
+      },
+      {
+        "access_level": "Read",
         "description": "Grants permission to retrieve a service",
         "privilege": "GetService",
         "resource_types": [
@@ -342692,6 +343248,20 @@
       },
       {
         "access_level": "Read",
+        "description": "Grants permission to list the resilience score events of a service",
+        "privilege": "ListServiceScoreEvents",
+        "resource_types": [
+          {
+            "condition_keys": [
+              "aws:ResourceTag/${TagKey}"
+            ],
+            "dependent_actions": [],
+            "resource_type": "service*"
+          }
+        ]
+      },
+      {
+        "access_level": "Read",
         "description": "Grants permission to list service topology edges",
         "privilege": "ListServiceTopologyEdges",
         "resource_types": [
@@ -343001,6 +343571,18 @@
             ],
             "dependent_actions": [],
             "resource_type": "application*"
+          }
+        ]
+      },
+      {
+        "access_level": "Write",
+        "description": "Grants permission to set the resilience scoring configuration for the account",
+        "privilege": "PutScoringConfiguration",
+        "resource_types": [
+          {
+            "condition_keys": [],
+            "dependent_actions": [],
+            "resource_type": ""
           }
         ]
       },
@@ -346516,18 +347098,6 @@
       },
       {
         "access_level": "Write",
-        "description": "Grants permission to create an IP guardrail policy",
-        "privilege": "CreateIpGuardrailPolicy",
-        "resource_types": [
-          {
-            "condition_keys": [],
-            "dependent_actions": [],
-            "resource_type": ""
-          }
-        ]
-      },
-      {
-        "access_level": "Write",
         "description": "Grants permission to create a new key-signing key associated with a hosted zone",
         "privilege": "CreateKeySigningKey",
         "resource_types": [
@@ -346688,18 +347258,6 @@
             "condition_keys": [],
             "dependent_actions": [],
             "resource_type": "hostedzone*"
-          }
-        ]
-      },
-      {
-        "access_level": "Write",
-        "description": "Grants permission to delete an IP guardrail policy",
-        "privilege": "DeleteIpGuardrailPolicy",
-        "resource_types": [
-          {
-            "condition_keys": [],
-            "dependent_actions": [],
-            "resource_type": ""
           }
         ]
       },
@@ -347001,18 +347559,6 @@
       },
       {
         "access_level": "Read",
-        "description": "Grants permission to get information about an IP guardrail policy",
-        "privilege": "GetIpGuardrailPolicy",
-        "resource_types": [
-          {
-            "condition_keys": [],
-            "dependent_actions": [],
-            "resource_type": ""
-          }
-        ]
-      },
-      {
-        "access_level": "Read",
         "description": "Grants permission to get information about a specified configuration for DNS query logging",
         "privilege": "GetQueryLoggingConfig",
         "resource_types": [
@@ -347214,18 +347760,6 @@
             "condition_keys": [
               "route53:VPCs"
             ],
-            "dependent_actions": [],
-            "resource_type": ""
-          }
-        ]
-      },
-      {
-        "access_level": "List",
-        "description": "Grants permission to list the IP guardrail policies in an organization",
-        "privilege": "ListIpGuardrailPolicies",
-        "resource_types": [
-          {
-            "condition_keys": [],
             "dependent_actions": [],
             "resource_type": ""
           }
@@ -347461,18 +347995,6 @@
       },
       {
         "access_level": "Write",
-        "description": "Grants permission to update the rules of an IP guardrail policy",
-        "privilege": "UpdateIpGuardrailPolicy",
-        "resource_types": [
-          {
-            "condition_keys": [],
-            "dependent_actions": [],
-            "resource_type": ""
-          }
-        ]
-      },
-      {
-        "access_level": "Write",
         "description": "Grants permission to update the comment for a specified traffic policy version",
         "privilege": "UpdateTrafficPolicyComment",
         "resource_types": [
@@ -347492,6 +348014,66 @@
             "condition_keys": [],
             "dependent_actions": [],
             "resource_type": "trafficpolicyinstance*"
+          }
+        ]
+      },
+      {
+        "access_level": "Write",
+        "description": "Grants permission to create an IP guardrail policy",
+        "privilege": "CreateIpGuardrailPolicy",
+        "resource_types": [
+          {
+            "condition_keys": [],
+            "dependent_actions": [],
+            "resource_type": ""
+          }
+        ]
+      },
+      {
+        "access_level": "Write",
+        "description": "Grants permission to delete an IP guardrail policy",
+        "privilege": "DeleteIpGuardrailPolicy",
+        "resource_types": [
+          {
+            "condition_keys": [],
+            "dependent_actions": [],
+            "resource_type": ""
+          }
+        ]
+      },
+      {
+        "access_level": "Read",
+        "description": "Grants permission to get information about an IP guardrail policy",
+        "privilege": "GetIpGuardrailPolicy",
+        "resource_types": [
+          {
+            "condition_keys": [],
+            "dependent_actions": [],
+            "resource_type": ""
+          }
+        ]
+      },
+      {
+        "access_level": "List",
+        "description": "Grants permission to list the IP guardrail policies in an organization",
+        "privilege": "ListIpGuardrailPolicies",
+        "resource_types": [
+          {
+            "condition_keys": [],
+            "dependent_actions": [],
+            "resource_type": ""
+          }
+        ]
+      },
+      {
+        "access_level": "Write",
+        "description": "Grants permission to update the rules of an IP guardrail policy",
+        "privilege": "UpdateIpGuardrailPolicy",
+        "resource_types": [
+          {
+            "condition_keys": [],
+            "dependent_actions": [],
+            "resource_type": ""
           }
         ]
       }
@@ -347543,11 +348125,6 @@
         "arn": "arn:${Partition}:route53:::trafficpolicyinstance/${Id}",
         "condition_keys": [],
         "resource": "trafficpolicyinstance"
-      },
-      {
-        "arn": "arn:${Partition}:ec2:${Region}:${Account}:vpc/${VpcId}",
-        "condition_keys": [],
-        "resource": "vpc"
       }
     ],
     "service_name": "Amazon Route 53"
@@ -410001,6 +410578,20 @@
         "access_level": "Write",
         "description": "Grants permission to update whether the shares on a gateway are visible in a net view or browse list",
         "privilege": "UpdateSMBFileShareVisibility",
+        "resource_types": [
+          {
+            "condition_keys": [
+              "aws:ResourceTag/${TagKey}"
+            ],
+            "dependent_actions": [],
+            "resource_type": "gateway*"
+          }
+        ]
+      },
+      {
+        "access_level": "Write",
+        "description": "Grants permission to update the LDAP settings for Active Directory on a file gateway",
+        "privilege": "UpdateSMBLdapsSettings",
         "resource_types": [
           {
             "condition_keys": [

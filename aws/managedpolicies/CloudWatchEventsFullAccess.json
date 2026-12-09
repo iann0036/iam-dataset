@@ -7,7 +7,7 @@
     "Permissions management"
   ],
   "arn": "arn:aws:iam::aws:policy/CloudWatchEventsFullAccess",
-  "createdate": "2026-02-12T18:00:32+00:00",
+  "createdate": "2026-12-08T21:17:08+00:00",
   "credentials_exposure": false,
   "data_access": false,
   "deprecated": false,
@@ -64,6 +64,18 @@
       },
       {
         "Action": [
+          "secretsmanager:CreateSecret",
+          "secretsmanager:UpdateSecret",
+          "secretsmanager:DeleteSecret",
+          "secretsmanager:GetSecretValue",
+          "secretsmanager:PutSecretValue"
+        ],
+        "Effect": "Allow",
+        "Resource": "arn:aws:secretsmanager:*:*:secret:events-webhook!*",
+        "Sid": "SecretsManagerAccessForWebhookEvents"
+      },
+      {
+        "Action": [
           "iam:PassRole"
         ],
         "Effect": "Allow",
@@ -75,7 +87,20 @@
           "iam:PassRole"
         ],
         "Condition": {
-          "StringEquals": {
+          "StringLike": {
+            "iam:PassedToService": "events.amazonaws.com"
+          }
+        },
+        "Effect": "Allow",
+        "Resource": "arn:aws:iam::*:role/*",
+        "Sid": "IAMPassRoleAccessForEventBridge"
+      },
+      {
+        "Action": [
+          "iam:PassRole"
+        ],
+        "Condition": {
+          "StringLike": {
             "iam:PassedToService": "scheduler.amazonaws.com"
           }
         },
@@ -88,7 +113,7 @@
           "iam:PassRole"
         ],
         "Condition": {
-          "StringEquals": {
+          "StringLike": {
             "iam:PassedToService": "pipes.amazonaws.com"
           }
         },
@@ -1479,6 +1504,56 @@
       "resource_exposure": false
     },
     {
+      "access_level": "Write",
+      "action": "secretsmanager:CreateSecret",
+      "condition": null,
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "secretsmanager:CreateSecret",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Write",
+      "action": "secretsmanager:UpdateSecret",
+      "condition": null,
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "secretsmanager:UpdateSecret",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Write",
+      "action": "secretsmanager:DeleteSecret",
+      "condition": null,
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "secretsmanager:DeleteSecret",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Read",
+      "action": "secretsmanager:GetSecretValue",
+      "condition": null,
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "secretsmanager:GetSecretValue",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Write",
+      "action": "secretsmanager:PutSecretValue",
+      "condition": null,
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "secretsmanager:PutSecretValue",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
       "access_level": "Permissions management",
       "action": "iam:PassRole",
       "condition": null,
@@ -1492,7 +1567,21 @@
       "access_level": "Permissions management",
       "action": "iam:PassRole",
       "condition": {
-        "StringEquals": {
+        "StringLike": {
+          "iam:PassedToService": "events.amazonaws.com"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "iam:PassRole",
+      "privesc": true,
+      "resource_exposure": true
+    },
+    {
+      "access_level": "Permissions management",
+      "action": "iam:PassRole",
+      "condition": {
+        "StringLike": {
           "iam:PassedToService": "scheduler.amazonaws.com"
         }
       },
@@ -1506,7 +1595,7 @@
       "access_level": "Permissions management",
       "action": "iam:PassRole",
       "condition": {
-        "StringEquals": {
+        "StringLike": {
           "iam:PassedToService": "pipes.amazonaws.com"
         }
       },
@@ -1525,5 +1614,5 @@
   "undocumented_actions": false,
   "unknown_actions": [],
   "updatedate": "2026-02-12T18:00:32+00:00",
-  "version": "v5"
+  "version": "v6"
 }
