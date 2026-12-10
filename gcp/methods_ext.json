@@ -112907,7 +112907,7 @@
         "method": "list",
         "parameters": {
           "filter": {
-            "description": "Optional. Only include resources that match the filter. Requests that don't specify a \"reports_timestamp\" value will default to returning only recent reports. Specify \"reports_timestamp>=0\" to get all report data. Supported filter fields: - org_unit_id - serial_number - device_id - reports_timestamp The \"reports_timestamp\" filter accepts either the Unix Epoch milliseconds format or the RFC3339 UTC \"Zulu\" format with nanosecond resolution and up to nine fractional digits. Both formats should be surrounded by simple double quotes. Examples: \"2014-10-02T15:01:23Z\", \"2014-10-02T15:01:23.045123456Z\", \"1679283943823\".",
+            "description": "Optional. Only include resources that match the filter. Requests that don't specify a \"reports_timestamp\" value will default to returning only recent reports. Specify \"reports_timestamp>=0\" to get all report data. Supported filter fields: * `org_unit_id` * `serial_number` * `device_id` * `reports_timestamp`: Accepts either the Unix Epoch milliseconds format or the RFC3339 UTC \"Zulu\" format with nanosecond resolution and up to nine fractional digits. Both formats should be surrounded by simple double quotes. Examples: \"2014-10-02T15:01:23Z\", \"2014-10-02T15:01:23.045123456Z\", \"1679283943823\". * `status`: Equality (`=`) only; accepts the case-insensitive values `ACTIVE` (default unless filtering by `device_id`), `DISABLED`, `DEPROVISIONED`, or `ALL` (any of those three states). May be specified at most once and cannot be combined with `device_id`.",
             "location": "query",
             "type": "string"
           },
@@ -112918,7 +112918,7 @@
             "type": "integer"
           },
           "pageToken": {
-            "description": "Token to specify next page in the list.",
+            "description": "Token to specify next page in the list. When paginating, all other parameters provided to `ListTelemetryDevices` must match the call that provided the page token.",
             "location": "query",
             "type": "string"
           },
@@ -127469,7 +127469,7 @@
         "method": "list",
         "parameters": {
           "customer": {
-            "description": "Optional. [Resource name](https://cloud.google.com/apis/design/resource_names) of the customer. If you're using this API for your own organization, use `customers/my_customer` If you're using this API to manage another organization, use `customers/{customer}`, where customer is the customer to whom the device belongs.",
+            "description": "Optional. [Resource name](https://cloud.google.com/apis/design/resource_names) of the customer. If you're using this API for your own organization, use `customers/my_customer` If you're using this API to manage another organization, use `customers/{customer_id}`, where customer_id is the customer to whom the device belongs.",
             "location": "query",
             "type": "string"
           },
@@ -127499,6 +127499,7 @@
         "resourceType": "clientStates",
         "resourceTypePath": "//devices/deviceUsers",
         "versions": [
+          "v1beta1",
           "v1"
         ]
       },
@@ -262594,13 +262595,13 @@
       },
       "discoveryengine.projects.locations.collections.engines.sessions.alphaEvolveExperiments.create": {
         "apiPaths": [],
-        "description": "Creates a new AlphaEvolveExperiment.",
+        "description": "Creates a new AlphaEvolveExperiment. Pass `-` as the session ID in CreateAlphaEvolveExperimentRequest.parent to have the server create a new session carrying the `alpha-evolve` label for the experiment; the returned AlphaEvolveExperiment.name carries the concrete session ID for all subsequent calls.",
         "flatPath": "{_version}/projects/{projectsId}/locations/{locationsId}/collections/{collectionsId}/engines/{enginesId}/sessions/{sessionsId}/alphaEvolveExperiments",
         "httpMethod": "POST",
         "method": "create",
         "parameters": {
           "parent": {
-            "description": "Required. The parent resource name (Session) of the experiment. Format: `projects/{project}/locations/{location}/collections/{collection}/engines/{engine}/sessions/{session}`",
+            "description": "Required. The parent resource name (Session) of the experiment. Format: `projects/{project}/locations/{location}/collections/{collection}/engines/{engine}/sessions/{session}` Use `-` as `{session}` to have the server create a new session carrying the `alpha-evolve` label automatically.",
             "location": "path",
             "pattern": "^projects/[^/]+/locations/[^/]+/collections/[^/]+/engines/[^/]+/sessions/[^/]+$",
             "required": true,
@@ -262657,24 +262658,24 @@
       },
       "discoveryengine.projects.locations.collections.engines.sessions.alphaEvolveExperiments.list": {
         "apiPaths": [],
-        "description": "List all AlphaEvolveExperiments in a given session.",
+        "description": "Lists AlphaEvolveExperiments in a given session, or across the caller's sessions carrying the `alpha-evolve` label in the engine when the session ID is `-`. When listing across an engine (`sessions/-`), ListAlphaEvolveExperimentsRequest.page_size paginates over matching sessions rather than individual experiments: a page may come back with fewer experiments (including empty) while ListAlphaEvolveExperimentsResponse.next_page_token is still set, or with more than `page_size` experiments when a session holds multiple experiments. Only an empty `next_page_token` indicates the end. Sessions without the `alpha-evolve` label are not enumerated under `-` and must be listed by concrete session ID.",
         "flatPath": "{_version}/projects/{projectsId}/locations/{locationsId}/collections/{collectionsId}/engines/{enginesId}/sessions/{sessionsId}/alphaEvolveExperiments",
         "httpMethod": "GET",
         "method": "list",
         "parameters": {
           "pageSize": {
-            "description": "Optional. The maximum number of experiments to return. The service may return fewer than this value.",
+            "description": "Optional. Defaults to 100; values above 1000 are coerced to 1000. For a concrete session, the maximum number of experiments to return. When `parent` uses wildcard session `-`, `page_size` bounds the number of matching sessions queried per page; a page may return fewer experiments (including zero) while `next_page_token` is non-empty, or more than `page_size` experiments when a session contains multiple experiments.",
             "format": "int32",
             "location": "query",
             "type": "integer"
           },
           "pageToken": {
-            "description": "Optional. A page token, received from a previous `ListAlphaEvolveExperiments` call. Provide this to retrieve the subsequent page.",
+            "description": "Optional. A page token received from a previous `ListAlphaEvolveExperiments` call. Provide this to retrieve the subsequent page. Page tokens are valid only for the listing mode (concrete session or `-`) that returned them; a token returned for `-` is also bound to its engine.",
             "location": "query",
             "type": "string"
           },
           "parent": {
-            "description": "Required. The parent resource name (Session) of the Session. Format: `projects/{project}/locations/{location}/collections/{collection}/engines/{engine}/sessions/{session}`",
+            "description": "Required. The parent resource name (Session) of the experiments to list. Format: `projects/{project}/locations/{location}/collections/{collection}/engines/{engine}/sessions/{session}` Use `-` as `{session}` to list across the caller's sessions carrying the `alpha-evolve` label in the engine.",
             "location": "path",
             "pattern": "^projects/[^/]+/locations/[^/]+/collections/[^/]+/engines/[^/]+/sessions/[^/]+$",
             "required": true,
@@ -267004,6 +267005,27 @@
         "flatPath": "{_version}/projects/{projectsId}/locations/{locationsId}/notebooks/{notebooksId}",
         "httpMethod": "GET",
         "method": "get",
+        "parameters": {
+          "name": {
+            "description": "Required. Full resource name of Notebook, such as `projects/{project}/locations/{location}/notebooks/{notebook_id}`.",
+            "location": "path",
+            "pattern": "^projects/[^/]+/locations/[^/]+/notebooks/[^/]+$",
+            "required": true,
+            "type": "string"
+          }
+        },
+        "resourceType": "notebooks",
+        "resourceTypePath": "//projects/locations",
+        "versions": [
+          "v1alpha"
+        ]
+      },
+      "discoveryengine.projects.locations.notebooks.interactSources": {
+        "apiPaths": [],
+        "description": "Interacts with the sources of a notebook. Needs a side channel with the user's EUC.",
+        "flatPath": "{_version}/projects/{projectsId}/locations/{locationsId}/notebooks/{notebooksId}:interactSources",
+        "httpMethod": "POST",
+        "method": "interactSources",
         "parameters": {
           "name": {
             "description": "Required. Full resource name of Notebook, such as `projects/{project}/locations/{location}/notebooks/{notebook_id}`.",
@@ -318892,6 +318914,159 @@
           "v1"
         ]
       },
+      "iam.locations.workforcePools.installedApps.create": {
+        "apiPaths": [],
+        "description": "Creates a new WorkforcePoolInstalledApp in a WorkforcePool. You cannot reuse the name of a deleted workforce pool installed app until 30 days after deletion.",
+        "flatPath": "{_version}/locations/{locationsId}/workforcePools/{workforcePoolsId}/installedApps",
+        "httpMethod": "POST",
+        "method": "create",
+        "parameters": {
+          "parent": {
+            "description": "Required. The pool to create this workforce pool installed app in. Format: `locations/{location}/workforcePools/{workforce_pool}`",
+            "location": "path",
+            "pattern": "^locations/[^/]+/workforcePools/[^/]+$",
+            "required": true,
+            "type": "string"
+          },
+          "workforcePoolInstalledAppId": {
+            "description": "Required. The ID to use for the workforce pool installed app, which becomes the final component of the resource name. This value should be 4-32 characters, and may contain the characters `[a-z0-9-]`. The prefix `gcp-` is reserved for use by Google, and may not be specified.",
+            "location": "query",
+            "type": "string"
+          }
+        },
+        "resourceType": "installedApps",
+        "resourceTypePath": "//locations/workforcePools",
+        "versions": [
+          "v1"
+        ]
+      },
+      "iam.locations.workforcePools.installedApps.delete": {
+        "apiPaths": [],
+        "description": "Deletes a WorkforcePoolInstalledApp. You can undelete a workforce pool installed app for 30 days. After 30 days, deletion is permanent. You cannot update deleted workforce pool installed apps. However, you can view and list them.",
+        "flatPath": "{_version}/locations/{locationsId}/workforcePools/{workforcePoolsId}/installedApps/{installedAppsId}",
+        "httpMethod": "DELETE",
+        "method": "delete",
+        "parameters": {
+          "name": {
+            "description": "Required. The name of the workforce pool installed app to delete. Format: `locations/{location}/workforcePools/{workforce_pool}/installedApps/{installed_app}`",
+            "location": "path",
+            "pattern": "^locations/[^/]+/workforcePools/[^/]+/installedApps/[^/]+$",
+            "required": true,
+            "type": "string"
+          }
+        },
+        "resourceType": "installedApps",
+        "resourceTypePath": "//locations/workforcePools",
+        "versions": [
+          "v1"
+        ]
+      },
+      "iam.locations.workforcePools.installedApps.get": {
+        "apiPaths": [],
+        "description": "Gets an individual WorkforcePoolInstalledApp.",
+        "flatPath": "{_version}/locations/{locationsId}/workforcePools/{workforcePoolsId}/installedApps/{installedAppsId}",
+        "httpMethod": "GET",
+        "method": "get",
+        "parameters": {
+          "name": {
+            "description": "Required. The name of the workforce pool installed app to retrieve. Format: `locations/{location}/workforcePools/{workforce_pool}/installedApps/{installed_app}`",
+            "location": "path",
+            "pattern": "^locations/[^/]+/workforcePools/[^/]+/installedApps/[^/]+$",
+            "required": true,
+            "type": "string"
+          }
+        },
+        "resourceType": "installedApps",
+        "resourceTypePath": "//locations/workforcePools",
+        "versions": [
+          "v1"
+        ]
+      },
+      "iam.locations.workforcePools.installedApps.list": {
+        "apiPaths": [],
+        "description": "Lists all non-deleted WorkforcePoolInstalledApps in a WorkforcePool. If `show_deleted` is set to `true`, then deleted installed apps are also listed.",
+        "flatPath": "{_version}/locations/{locationsId}/workforcePools/{workforcePoolsId}/installedApps",
+        "httpMethod": "GET",
+        "method": "list",
+        "parameters": {
+          "pageSize": {
+            "description": "Optional. The maximum number of workforce pool installed apps to return. If unspecified, at most 50 workforce pool installed apps will be returned. The maximum value is 100; values above 100 are truncated to 100.",
+            "format": "int32",
+            "location": "query",
+            "type": "integer"
+          },
+          "pageToken": {
+            "description": "Optional. A page token, received from a previous `ListWorkforcePoolInstalledApps` call. Provide this to retrieve the subsequent page.",
+            "location": "query",
+            "type": "string"
+          },
+          "parent": {
+            "description": "Required. The parent to list installed apps, format: 'locations/{location}/workforcePools/{workforce_pool}'",
+            "location": "path",
+            "pattern": "^locations/[^/]+/workforcePools/[^/]+$",
+            "required": true,
+            "type": "string"
+          },
+          "showDeleted": {
+            "description": "Optional. Whether to return soft-deleted workforce pool installed apps.",
+            "location": "query",
+            "type": "boolean"
+          }
+        },
+        "resourceType": "installedApps",
+        "resourceTypePath": "//locations/workforcePools",
+        "versions": [
+          "v1"
+        ]
+      },
+      "iam.locations.workforcePools.installedApps.patch": {
+        "apiPaths": [],
+        "description": "Updates an existing WorkforcePoolInstalledApp.",
+        "flatPath": "{_version}/locations/{locationsId}/workforcePools/{workforcePoolsId}/installedApps/{installedAppsId}",
+        "httpMethod": "PATCH",
+        "method": "patch",
+        "parameters": {
+          "name": {
+            "description": "Identifier. The resource name of the workforce pool installed app. Format: `locations/{location}/workforcePools/{workforce_pool}/installedApps/{installed_app}`",
+            "location": "path",
+            "pattern": "^locations/[^/]+/workforcePools/[^/]+/installedApps/[^/]+$",
+            "required": true,
+            "type": "string"
+          },
+          "updateMask": {
+            "description": "Required. The list of fields to update.",
+            "format": "google-fieldmask",
+            "location": "query",
+            "type": "string"
+          }
+        },
+        "resourceType": "installedApps",
+        "resourceTypePath": "//locations/workforcePools",
+        "versions": [
+          "v1"
+        ]
+      },
+      "iam.locations.workforcePools.installedApps.undelete": {
+        "apiPaths": [],
+        "description": "Undeletes a WorkforcePoolInstalledApp, as long as it was deleted fewer than 30 days ago.",
+        "flatPath": "{_version}/locations/{locationsId}/workforcePools/{workforcePoolsId}/installedApps/{installedAppsId}:undelete",
+        "httpMethod": "POST",
+        "method": "undelete",
+        "parameters": {
+          "name": {
+            "description": "Required. The name of the workforce pool installed app to undelete. Format: `locations/{location}/workforcePools/{workforce_pool}/installedApps/{installed_app}`",
+            "location": "path",
+            "pattern": "^locations/[^/]+/workforcePools/[^/]+/installedApps/[^/]+$",
+            "required": true,
+            "type": "string"
+          }
+        },
+        "resourceType": "installedApps",
+        "resourceTypePath": "//locations/workforcePools",
+        "versions": [
+          "v1"
+        ]
+      },
       "iam.locations.workforcePools.list": {
         "apiPaths": [],
         "description": "Lists all non-deleted WorkforcePools under the specified parent. If `show_deleted` is set to `true`, then deleted pools are also listed.",
@@ -355308,7 +355483,7 @@
       },
       "networkmanagement.projects.locations.networkMonitoringProviders.monitoringPoints.downloadRecreateInstallScript": {
         "apiPaths": [],
-        "description": "Downloads an install script for a specific Container MonitoringPoint.",
+        "description": "Downloads an install script for a specific Container MonitoringPoint. Only MonitoringPoints whose `connection_status` isn't `ONLINE` can be recreated; otherwise, the request fails with `FAILED_PRECONDITION`.",
         "flatPath": "{_version}/projects/{projectsId}/locations/{locationsId}/networkMonitoringProviders/{networkMonitoringProvidersId}/monitoringPoints/{monitoringPointsId}:downloadRecreateInstallScript",
         "httpMethod": "GET",
         "method": "downloadRecreateInstallScript",
