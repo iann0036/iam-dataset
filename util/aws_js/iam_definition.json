@@ -102372,6 +102372,11 @@
         "type": "String"
       },
       {
+        "condition": "connect:FileUseCaseType",
+        "description": "Filters access by file use case types",
+        "type": "ArrayOfString"
+      },
+      {
         "condition": "connect:FlowType",
         "description": "Filters access by Flow type",
         "type": "ArrayOfString"
@@ -102405,6 +102410,11 @@
         "condition": "connect:PrimaryAttribute/${PrimaryAttribute}",
         "description": "Filters access by restricting which primary attributes the user can manage",
         "type": "String"
+      },
+      {
+        "condition": "connect:ReferenceType",
+        "description": "Filters access by contact reference types",
+        "type": "ArrayOfString"
       },
       {
         "condition": "connect:SearchContactsByContactAnalysis",
@@ -105560,6 +105570,7 @@
               "aws:RequestTag/${TagKey}",
               "aws:ResourceTag/${TagKey}",
               "aws:TagKeys",
+              "connect:FileUseCaseType",
               "connect:InstanceId"
             ],
             "dependent_actions": [],
@@ -106146,6 +106157,7 @@
               "connect:Channel",
               "connect:ContactAssociationId",
               "connect:InstanceId",
+              "connect:ReferenceType",
               "connect:UserArn"
             ],
             "dependent_actions": [],
@@ -111199,6 +111211,7 @@
               "aws:TagKeys"
             ],
             "dependent_actions": [
+              "context:PassConnection",
               "context:TagResource"
             ],
             "resource_type": "agent-context*"
@@ -111231,7 +111244,8 @@
               "aws:TagKeys"
             ],
             "dependent_actions": [
-              "context:TagResource"
+              "context:TagResource",
+              "iam:PassRole"
             ],
             "resource_type": "connection*"
           }
@@ -111934,7 +111948,9 @@
             "condition_keys": [
               "aws:ResourceTag/${TagKey}"
             ],
-            "dependent_actions": [],
+            "dependent_actions": [
+              "iam:PassRole"
+            ],
             "resource_type": "connection*"
           }
         ]
@@ -136020,11 +136036,13 @@
             ],
             "dependent_actions": [
               "dsql:AddPeerCluster",
+              "dsql:CreateClusterFromSource",
               "dsql:DeleteClusterPolicy",
               "dsql:PutClusterPolicy",
               "dsql:PutMultiRegionProperties",
               "dsql:PutWitnessRegion",
-              "dsql:TagResource"
+              "dsql:TagResource",
+              "dsql:UpdateClusterRecoveryConfiguration"
             ],
             "resource_type": "Cluster*"
           }
@@ -136385,7 +136403,8 @@
               "dsql:GetCluster",
               "dsql:PutMultiRegionProperties",
               "dsql:PutWitnessRegion",
-              "dsql:RemovePeerCluster"
+              "dsql:RemovePeerCluster",
+              "dsql:UpdateClusterRecoveryConfiguration"
             ],
             "resource_type": "Cluster*"
           }
@@ -136423,6 +136442,20 @@
         "access_level": "Permissions management, Write",
         "description": "Grants permission to configure vended log delivery for an Aurora DSQL cluster",
         "privilege": "AllowVendedLogDeliveryForResource",
+        "resource_types": [
+          {
+            "condition_keys": [
+              "aws:ResourceTag/${TagKey}"
+            ],
+            "dependent_actions": [],
+            "resource_type": "Cluster*"
+          }
+        ]
+      },
+      {
+        "access_level": "Write",
+        "description": "Grants permission to create a cluster from a source cluster's data at a specific point in time",
+        "privilege": "CreateClusterFromSource",
         "resource_types": [
           {
             "condition_keys": [
@@ -136481,6 +136514,20 @@
         "access_level": "Write",
         "description": "Grants permission to remove a peer cluster from a multi-Region cluster",
         "privilege": "RemovePeerCluster",
+        "resource_types": [
+          {
+            "condition_keys": [
+              "aws:ResourceTag/${TagKey}"
+            ],
+            "dependent_actions": [],
+            "resource_type": "Cluster*"
+          }
+        ]
+      },
+      {
+        "access_level": "Write",
+        "description": "Grants permission to set the point-in-time recovery period of a cluster",
+        "privilege": "UpdateClusterRecoveryConfiguration",
         "resource_types": [
           {
             "condition_keys": [
@@ -180013,7 +180060,7 @@
       },
       {
         "access_level": "Tagging, Write",
-        "description": "Grants permission to attach resource tags to an OpenSearch Service domain, data source, or application",
+        "description": "Grants permission to attach resource tags to an OpenSearch Service domain, data source, application, ingestion job, or ingestion stream",
         "privilege": "AddTags",
         "resource_types": [
           {
@@ -180023,7 +180070,7 @@
               "aws:TagKeys"
             ],
             "dependent_actions": [],
-            "resource_type": "application*"
+            "resource_type": "application"
           },
           {
             "condition_keys": [
@@ -180032,7 +180079,7 @@
               "aws:TagKeys"
             ],
             "dependent_actions": [],
-            "resource_type": "datasource*"
+            "resource_type": "datasource"
           },
           {
             "condition_keys": [
@@ -180041,7 +180088,25 @@
               "aws:TagKeys"
             ],
             "dependent_actions": [],
-            "resource_type": "domain*"
+            "resource_type": "domain"
+          },
+          {
+            "condition_keys": [
+              "aws:RequestTag/${TagKey}",
+              "aws:ResourceTag/${TagKey}",
+              "aws:TagKeys"
+            ],
+            "dependent_actions": [],
+            "resource_type": "ingestion-job"
+          },
+          {
+            "condition_keys": [
+              "aws:RequestTag/${TagKey}",
+              "aws:ResourceTag/${TagKey}",
+              "aws:TagKeys"
+            ],
+            "dependent_actions": [],
+            "resource_type": "ingestion-stream"
           }
         ]
       },
@@ -180128,6 +180193,20 @@
               "es:CancelServiceSoftwareUpdate"
             ],
             "resource_type": "domain*"
+          }
+        ]
+      },
+      {
+        "access_level": "Write",
+        "description": "Grants permission to cancel an ingestion job on an OpenSearch Service domain",
+        "privilege": "CancelIngestionJob",
+        "resource_types": [
+          {
+            "condition_keys": [
+              "aws:ResourceTag/${TagKey}"
+            ],
+            "dependent_actions": [],
+            "resource_type": "ingestion-job*"
           }
         ]
       },
@@ -180234,6 +180313,38 @@
           {
             "condition_keys": [
               "aws:ResourceTag/${TagKey}"
+            ],
+            "dependent_actions": [],
+            "resource_type": "domain*"
+          }
+        ]
+      },
+      {
+        "access_level": "Write",
+        "description": "Grants permission to create an ingestion job on an OpenSearch Service domain",
+        "privilege": "CreateIngestionJob",
+        "resource_types": [
+          {
+            "condition_keys": [
+              "aws:RequestTag/${TagKey}",
+              "aws:ResourceTag/${TagKey}",
+              "aws:TagKeys"
+            ],
+            "dependent_actions": [],
+            "resource_type": "domain*"
+          }
+        ]
+      },
+      {
+        "access_level": "Write",
+        "description": "Grants permission to create an ingestion stream on an OpenSearch Service domain",
+        "privilege": "CreateIngestionStream",
+        "resource_types": [
+          {
+            "condition_keys": [
+              "aws:RequestTag/${TagKey}",
+              "aws:ResourceTag/${TagKey}",
+              "aws:TagKeys"
             ],
             "dependent_actions": [],
             "resource_type": "domain*"
@@ -180425,6 +180536,20 @@
             ],
             "dependent_actions": [],
             "resource_type": "domain*"
+          }
+        ]
+      },
+      {
+        "access_level": "Write",
+        "description": "Grants permission to delete an ingestion stream on an OpenSearch Service domain",
+        "privilege": "DeleteIngestionStream",
+        "resource_types": [
+          {
+            "condition_keys": [
+              "aws:ResourceTag/${TagKey}"
+            ],
+            "dependent_actions": [],
+            "resource_type": "ingestion-stream*"
           }
         ]
       },
@@ -181132,6 +181257,34 @@
       },
       {
         "access_level": "Read",
+        "description": "Grants permission to retrieve an ingestion job on an OpenSearch Service domain",
+        "privilege": "GetIngestionJob",
+        "resource_types": [
+          {
+            "condition_keys": [
+              "aws:ResourceTag/${TagKey}"
+            ],
+            "dependent_actions": [],
+            "resource_type": "ingestion-job*"
+          }
+        ]
+      },
+      {
+        "access_level": "Read",
+        "description": "Grants permission to retrieve an ingestion stream on an OpenSearch Service domain",
+        "privilege": "GetIngestionStream",
+        "resource_types": [
+          {
+            "condition_keys": [
+              "aws:ResourceTag/${TagKey}"
+            ],
+            "dependent_actions": [],
+            "resource_type": "ingestion-stream*"
+          }
+        ]
+      },
+      {
+        "access_level": "Read",
         "description": "Grants permission to get the status and progress of a migration job for an OpenSearch Application",
         "privilege": "GetMigration",
         "resource_types": [
@@ -181332,6 +181485,34 @@
       },
       {
         "access_level": "List",
+        "description": "Grants permission to list the ingestion jobs on an OpenSearch Service domain",
+        "privilege": "ListIngestionJobs",
+        "resource_types": [
+          {
+            "condition_keys": [
+              "aws:ResourceTag/${TagKey}"
+            ],
+            "dependent_actions": [],
+            "resource_type": "domain*"
+          }
+        ]
+      },
+      {
+        "access_level": "List",
+        "description": "Grants permission to list the ingestion streams on an OpenSearch Service domain",
+        "privilege": "ListIngestionStreams",
+        "resource_types": [
+          {
+            "condition_keys": [
+              "aws:ResourceTag/${TagKey}"
+            ],
+            "dependent_actions": [],
+            "resource_type": "domain*"
+          }
+        ]
+      },
+      {
+        "access_level": "List",
         "description": "Grants permission to list insights for OpenSearch Service domains in the account",
         "privilege": "ListInsights",
         "resource_types": [
@@ -181400,7 +181581,7 @@
       },
       {
         "access_level": "Read",
-        "description": "Grants permission to display all resource tags for an OpenSearch Service domain, data source, or application",
+        "description": "Grants permission to display all resource tags for an OpenSearch Service domain, data source, application, ingestion job, or ingestion stream",
         "privilege": "ListTags",
         "resource_types": [
           {
@@ -181408,21 +181589,35 @@
               "aws:ResourceTag/${TagKey}"
             ],
             "dependent_actions": [],
-            "resource_type": "application*"
+            "resource_type": "application"
           },
           {
             "condition_keys": [
               "aws:ResourceTag/${TagKey}"
             ],
             "dependent_actions": [],
-            "resource_type": "datasource*"
+            "resource_type": "datasource"
           },
           {
             "condition_keys": [
               "aws:ResourceTag/${TagKey}"
             ],
             "dependent_actions": [],
-            "resource_type": "domain*"
+            "resource_type": "domain"
+          },
+          {
+            "condition_keys": [
+              "aws:ResourceTag/${TagKey}"
+            ],
+            "dependent_actions": [],
+            "resource_type": "ingestion-job"
+          },
+          {
+            "condition_keys": [
+              "aws:ResourceTag/${TagKey}"
+            ],
+            "dependent_actions": [],
+            "resource_type": "ingestion-stream"
           }
         ]
       },
@@ -181570,7 +181765,7 @@
       },
       {
         "access_level": "Tagging, Write",
-        "description": "Grants permission to remove resource tags from an OpenSearch Service domain, data source, or application",
+        "description": "Grants permission to remove resource tags from an OpenSearch Service domain, data source, application, ingestion job, or ingestion stream",
         "privilege": "RemoveTags",
         "resource_types": [
           {
@@ -181579,7 +181774,7 @@
               "aws:TagKeys"
             ],
             "dependent_actions": [],
-            "resource_type": "application*"
+            "resource_type": "application"
           },
           {
             "condition_keys": [
@@ -181587,7 +181782,7 @@
               "aws:TagKeys"
             ],
             "dependent_actions": [],
-            "resource_type": "datasource*"
+            "resource_type": "datasource"
           },
           {
             "condition_keys": [
@@ -181595,7 +181790,23 @@
               "aws:TagKeys"
             ],
             "dependent_actions": [],
-            "resource_type": "domain*"
+            "resource_type": "domain"
+          },
+          {
+            "condition_keys": [
+              "aws:ResourceTag/${TagKey}",
+              "aws:TagKeys"
+            ],
+            "dependent_actions": [],
+            "resource_type": "ingestion-job"
+          },
+          {
+            "condition_keys": [
+              "aws:ResourceTag/${TagKey}",
+              "aws:TagKeys"
+            ],
+            "dependent_actions": [],
+            "resource_type": "ingestion-stream"
           }
         ]
       },
@@ -181921,6 +182132,20 @@
           "aws:ResourceTag/${TagKey}"
         ],
         "resource": "es_role"
+      },
+      {
+        "arn": "arn:${Partition}:es:${Region}:${Account}:domain/${DomainName}/ingestion-job/${IngestionJobId}",
+        "condition_keys": [
+          "aws:ResourceTag/${TagKey}"
+        ],
+        "resource": "ingestion-job"
+      },
+      {
+        "arn": "arn:${Partition}:es:${Region}:${Account}:domain/${DomainName}/ingestion-stream/${IngestionStreamId}",
+        "condition_keys": [
+          "aws:ResourceTag/${TagKey}"
+        ],
+        "resource": "ingestion-stream"
       },
       {
         "arn": "arn:${Partition}:iam::${Account}:role/aws-service-role/opensearchservice.amazonaws.com/AWSServiceRoleForAmazonOpenSearchService",
@@ -249776,7 +250001,9 @@
         "privilege": "AddLayerVersionPermission",
         "resource_types": [
           {
-            "condition_keys": [],
+            "condition_keys": [
+              "aws:ResourceTag/${TagKey}"
+            ],
             "dependent_actions": [],
             "resource_type": "layerVersion*"
           }
@@ -249911,6 +250138,22 @@
             ],
             "dependent_actions": [],
             "resource_type": "function*"
+          }
+        ]
+      },
+      {
+        "access_level": "Write",
+        "description": "Grants permission to create an AWS Lambda layer",
+        "privilege": "CreateLayer",
+        "resource_types": [
+          {
+            "condition_keys": [
+              "aws:RequestTag/${TagKey}",
+              "aws:ResourceTag/${TagKey}",
+              "aws:TagKeys"
+            ],
+            "dependent_actions": [],
+            "resource_type": "layer*"
           }
         ]
       },
@@ -250218,11 +250461,27 @@
       },
       {
         "access_level": "Write",
+        "description": "Grants permission to delete an AWS Lambda layer and all of its versions",
+        "privilege": "DeleteLayer",
+        "resource_types": [
+          {
+            "condition_keys": [
+              "aws:ResourceTag/${TagKey}"
+            ],
+            "dependent_actions": [],
+            "resource_type": "layer*"
+          }
+        ]
+      },
+      {
+        "access_level": "Write",
         "description": "Grants permission to delete a version of an AWS Lambda layer",
         "privilege": "DeleteLayerVersion",
         "resource_types": [
           {
-            "condition_keys": [],
+            "condition_keys": [
+              "aws:ResourceTag/${TagKey}"
+            ],
             "dependent_actions": [],
             "resource_type": "layerVersion*"
           }
@@ -250634,11 +250893,27 @@
       },
       {
         "access_level": "Read",
+        "description": "Grants permission to view details about an AWS Lambda layer",
+        "privilege": "GetLayer",
+        "resource_types": [
+          {
+            "condition_keys": [
+              "aws:ResourceTag/${TagKey}"
+            ],
+            "dependent_actions": [],
+            "resource_type": "layer*"
+          }
+        ]
+      },
+      {
+        "access_level": "Read",
         "description": "Grants permission to view details about a version of an AWS Lambda layer. Note this action also supports GetLayerVersionByArn API",
         "privilege": "GetLayerVersion",
         "resource_types": [
           {
-            "condition_keys": [],
+            "condition_keys": [
+              "aws:ResourceTag/${TagKey}"
+            ],
             "dependent_actions": [],
             "resource_type": "layerVersion*"
           }
@@ -250650,7 +250925,9 @@
         "privilege": "GetLayerVersionPolicy",
         "resource_types": [
           {
-            "condition_keys": [],
+            "condition_keys": [
+              "aws:ResourceTag/${TagKey}"
+            ],
             "dependent_actions": [],
             "resource_type": "layerVersion*"
           }
@@ -251069,9 +251346,11 @@
         "privilege": "ListLayerVersions",
         "resource_types": [
           {
-            "condition_keys": [],
+            "condition_keys": [
+              "aws:ResourceTag/${TagKey}"
+            ],
             "dependent_actions": [],
-            "resource_type": ""
+            "resource_type": "layer*"
           }
         ]
       },
@@ -251247,7 +251526,7 @@
       },
       {
         "access_level": "Read",
-        "description": "Grants permission to retrieve a list of tags for an AWS Lambda function, event source mapping, capacity provider, code signing configuration, network connector, MicroVM image resource, a web function resource, or a runtime resource",
+        "description": "Grants permission to retrieve a list of tags for an AWS Lambda function, event source mapping, capacity provider, code signing configuration, layer, network connector, MicroVM image resource, a web function resource, or a runtime resource",
         "privilege": "ListTags",
         "resource_types": [
           {
@@ -251277,6 +251556,13 @@
             ],
             "dependent_actions": [],
             "resource_type": "function"
+          },
+          {
+            "condition_keys": [
+              "aws:ResourceTag/${TagKey}"
+            ],
+            "dependent_actions": [],
+            "resource_type": "layer"
           },
           {
             "condition_keys": [
@@ -251382,7 +251668,9 @@
         "privilege": "PublishLayerVersion",
         "resource_types": [
           {
-            "condition_keys": [],
+            "condition_keys": [
+              "aws:ResourceTag/${TagKey}"
+            ],
             "dependent_actions": [],
             "resource_type": "layer*"
           }
@@ -251553,7 +251841,9 @@
         "privilege": "RemoveLayerVersionPermission",
         "resource_types": [
           {
-            "condition_keys": [],
+            "condition_keys": [
+              "aws:ResourceTag/${TagKey}"
+            ],
             "dependent_actions": [],
             "resource_type": "layerVersion*"
           }
@@ -251703,7 +251993,7 @@
       },
       {
         "access_level": "Tagging, Write",
-        "description": "Grants permission to add tags to an AWS Lambda function, event source mapping, capacity provider, code signing configuration, network connector, MicroVM image resource, a web function resource, or a runtime resource",
+        "description": "Grants permission to add tags to an AWS Lambda function, event source mapping, capacity provider, code signing configuration, layer, network connector, MicroVM image resource, a web function resource, or a runtime resource",
         "privilege": "TagResource",
         "resource_types": [
           {
@@ -251741,6 +252031,15 @@
             ],
             "dependent_actions": [],
             "resource_type": "function"
+          },
+          {
+            "condition_keys": [
+              "aws:RequestTag/${TagKey}",
+              "aws:ResourceTag/${TagKey}",
+              "aws:TagKeys"
+            ],
+            "dependent_actions": [],
+            "resource_type": "layer"
           },
           {
             "condition_keys": [
@@ -251796,7 +252095,7 @@
       },
       {
         "access_level": "Tagging, Write",
-        "description": "Grants permission to remove tags from an AWS Lambda function, event source mapping, capacity provider, code signing configuration, network connector, MicroVM image resource, a web function resource, or a runtime resource",
+        "description": "Grants permission to remove tags from an AWS Lambda function, event source mapping, capacity provider, code signing configuration, layer, network connector, MicroVM image resource, a web function resource, or a runtime resource",
         "privilege": "UntagResource",
         "resource_types": [
           {
@@ -251830,6 +252129,14 @@
             ],
             "dependent_actions": [],
             "resource_type": "function"
+          },
+          {
+            "condition_keys": [
+              "aws:ResourceTag/${TagKey}",
+              "aws:TagKeys"
+            ],
+            "dependent_actions": [],
+            "resource_type": "layer"
           },
           {
             "condition_keys": [
@@ -252002,6 +252309,20 @@
             ],
             "dependent_actions": [],
             "resource_type": "function*"
+          }
+        ]
+      },
+      {
+        "access_level": "Write",
+        "description": "Grants permission to update the configuration of an AWS Lambda layer",
+        "privilege": "UpdateLayer",
+        "resource_types": [
+          {
+            "condition_keys": [
+              "aws:ResourceTag/${TagKey}"
+            ],
+            "dependent_actions": [],
+            "resource_type": "layer*"
           }
         ]
       },
@@ -252286,12 +252607,16 @@
       },
       {
         "arn": "arn:${Partition}:lambda:${Region}:${Account}:layer:${LayerName}",
-        "condition_keys": [],
+        "condition_keys": [
+          "aws:ResourceTag/${TagKey}"
+        ],
         "resource": "layer"
       },
       {
         "arn": "arn:${Partition}:lambda:${Region}:${Account}:layer:${LayerName}:${LayerVersion}",
-        "condition_keys": [],
+        "condition_keys": [
+          "aws:ResourceTag/${TagKey}"
+        ],
         "resource": "layerVersion"
       },
       {
@@ -283738,6 +284063,30 @@
     "privileges": [
       {
         "access_level": "Write",
+        "description": "Grants permission to cancel an export job",
+        "privilege": "CancelExportJob",
+        "resource_types": [
+          {
+            "condition_keys": [],
+            "dependent_actions": [],
+            "resource_type": "database*"
+          }
+        ]
+      },
+      {
+        "access_level": "Write",
+        "description": "Grants permission to cancel an index rebuild",
+        "privilege": "CancelIndexRebuild",
+        "resource_types": [
+          {
+            "condition_keys": [],
+            "dependent_actions": [],
+            "resource_type": "database*"
+          }
+        ]
+      },
+      {
+        "access_level": "Write",
         "description": "Grants permission to cancel a loader job",
         "privilege": "CancelLoaderJob",
         "resource_types": [
@@ -283860,8 +284209,32 @@
       },
       {
         "access_level": "Read",
+        "description": "Grants permission to check the status of an export job",
+        "privilege": "GetExportJobStatus",
+        "resource_types": [
+          {
+            "condition_keys": [],
+            "dependent_actions": [],
+            "resource_type": "database*"
+          }
+        ]
+      },
+      {
+        "access_level": "Read",
         "description": "Grants permission to get the graph summary from the database",
         "privilege": "GetGraphSummary",
+        "resource_types": [
+          {
+            "condition_keys": [],
+            "dependent_actions": [],
+            "resource_type": "database*"
+          }
+        ]
+      },
+      {
+        "access_level": "Read",
+        "description": "Grants permission to check the status of an index rebuild",
+        "privilege": "GetIndexRebuildStatus",
         "resource_types": [
           {
             "condition_keys": [],
@@ -283958,6 +284331,18 @@
       },
       {
         "access_level": "Read",
+        "description": "Grants permission to get a breakdown of storage usage",
+        "privilege": "GetStorageInfo",
+        "resource_types": [
+          {
+            "condition_keys": [],
+            "dependent_actions": [],
+            "resource_type": "database*"
+          }
+        ]
+      },
+      {
+        "access_level": "Read",
         "description": "Grants permission to fetch stream records from Neptune",
         "privilege": "GetStreamRecords",
         "resource_types": [
@@ -283965,6 +284350,30 @@
             "condition_keys": [
               "neptune-db:QueryLanguage"
             ],
+            "dependent_actions": [],
+            "resource_type": "database*"
+          }
+        ]
+      },
+      {
+        "access_level": "List",
+        "description": "Grants permission to list all the export jobs",
+        "privilege": "ListExportJobs",
+        "resource_types": [
+          {
+            "condition_keys": [],
+            "dependent_actions": [],
+            "resource_type": "database*"
+          }
+        ]
+      },
+      {
+        "access_level": "List",
+        "description": "Grants permission to list all the index rebuilds",
+        "privilege": "ListIndexRebuilds",
+        "resource_types": [
+          {
+            "condition_keys": [],
             "dependent_actions": [],
             "resource_type": "database*"
           }
@@ -284060,6 +284469,30 @@
         "access_level": "Write",
         "description": "Grants permission to get the token needed for reset and resets the Neptune database",
         "privilege": "ResetDatabase",
+        "resource_types": [
+          {
+            "condition_keys": [],
+            "dependent_actions": [],
+            "resource_type": "database*"
+          }
+        ]
+      },
+      {
+        "access_level": "Write",
+        "description": "Grants permission to start an export job",
+        "privilege": "StartExportJob",
+        "resource_types": [
+          {
+            "condition_keys": [],
+            "dependent_actions": [],
+            "resource_type": "database*"
+          }
+        ]
+      },
+      {
+        "access_level": "Write",
+        "description": "Grants permission to start an index rebuild",
+        "privilege": "StartIndexRebuild",
         "resource_types": [
           {
             "condition_keys": [],
@@ -364796,6 +365229,21 @@
       },
       {
         "access_level": "Read",
+        "description": "Grants permission to get the server access logging configuration for a vector bucket",
+        "privilege": "GetVectorBucketLogging",
+        "resource_types": [
+          {
+            "condition_keys": [
+              "aws:ResourceTag/${TagKey}",
+              "s3vectors:VectorBucketTag/${TagKey}"
+            ],
+            "dependent_actions": [],
+            "resource_type": "VectorBucket*"
+          }
+        ]
+      },
+      {
+        "access_level": "Read",
         "description": "Grants permission to get the IAM resource policy for a specific vector bucket",
         "privilege": "GetVectorBucketPolicy",
         "resource_types": [
@@ -364893,6 +365341,21 @@
         "access_level": "Write",
         "description": "Grants permission to update the default index mode for a specified vector bucket",
         "privilege": "PutVectorBucketDefaultIndexMode",
+        "resource_types": [
+          {
+            "condition_keys": [
+              "aws:ResourceTag/${TagKey}",
+              "s3vectors:VectorBucketTag/${TagKey}"
+            ],
+            "dependent_actions": [],
+            "resource_type": "VectorBucket*"
+          }
+        ]
+      },
+      {
+        "access_level": "Write",
+        "description": "Grants permission to enable, update, or disable server access logging for a vector bucket",
+        "privilege": "PutVectorBucketLogging",
         "resource_types": [
           {
             "condition_keys": [
@@ -395598,7 +396061,9 @@
         "resource_types": [
           {
             "condition_keys": [],
-            "dependent_actions": [],
+            "dependent_actions": [
+              "iam:PassedToService"
+            ],
             "resource_type": ""
           }
         ]

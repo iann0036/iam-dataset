@@ -7,7 +7,7 @@
     "Permissions management"
   ],
   "arn": "arn:aws:iam::aws:policy/CloudWatchOmniSpaceAccessPolicy",
-  "createdate": "2026-11-25T19:47:07+00:00",
+  "createdate": "2026-12-10T20:47:07+00:00",
   "credentials_exposure": false,
   "data_access": true,
   "deprecated": false,
@@ -925,6 +925,39 @@
         "Effect": "Allow",
         "Resource": "arn:aws:kms:*:*:key/*",
         "Sid": "KmsDecryptForIdentityStoreCMK"
+      },
+      {
+        "Action": [
+          "kms:Decrypt"
+        ],
+        "Condition": {
+          "ForAnyValue:StringEquals": {
+            "kms:EncryptionContextKeys": [
+              "aws:sso:instance-arn"
+            ]
+          },
+          "StringLike": {
+            "kms:ViaService": "sso.*.amazonaws.com"
+          }
+        },
+        "Effect": "Allow",
+        "Resource": "arn:aws:kms:*:*:key/*",
+        "Sid": "KmsDecryptForIdentityCenterCMK"
+      },
+      {
+        "Action": [
+          "sso:ListRegions"
+        ],
+        "Condition": {
+          "ForAnyValue:StringEquals": {
+            "aws:CalledVia": [
+              "cloudwatch.amazonaws.com"
+            ]
+          }
+        },
+        "Effect": "Allow",
+        "Resource": "arn:aws:sso:::instance/*",
+        "Sid": "IdentityCenterRegionValidation"
       },
       {
         "Action": [
@@ -4186,6 +4219,41 @@
       "resource_exposure": false
     },
     {
+      "access_level": "Write",
+      "action": "kms:Decrypt",
+      "condition": {
+        "ForAnyValue:StringEquals": {
+          "kms:EncryptionContextKeys": [
+            "aws:sso:instance-arn"
+          ]
+        },
+        "StringLike": {
+          "kms:ViaService": "sso.*.amazonaws.com"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "kms:Decrypt",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "List",
+      "action": "sso:ListRegions",
+      "condition": {
+        "ForAnyValue:StringEquals": {
+          "aws:CalledVia": [
+            "cloudwatch.amazonaws.com"
+          ]
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "sso:ListRegions",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
       "access_level": "List",
       "action": "sns:ListTopics",
       "condition": null,
@@ -4459,6 +4527,6 @@
   "resource_exposure": true,
   "undocumented_actions": false,
   "unknown_actions": [],
-  "updatedate": "2026-11-25T19:47:07+00:00",
-  "version": "v6"
+  "updatedate": "2026-12-10T20:47:07+00:00",
+  "version": "v7"
 }
