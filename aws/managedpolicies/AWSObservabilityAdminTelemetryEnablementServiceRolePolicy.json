@@ -7,7 +7,7 @@
     "Permissions management"
   ],
   "arn": "arn:aws:iam::aws:policy/aws-service-role/AWSObservabilityAdminTelemetryEnablementServiceRolePolicy",
-  "createdate": "2026-11-19T22:07:08+00:00",
+  "createdate": "2026-12-14T19:07:08+00:00",
   "credentials_exposure": false,
   "data_access": false,
   "deprecated": false,
@@ -496,17 +496,29 @@
         ],
         "Condition": {
           "StringEquals": {
-            "aws:ResourceAccount": "${aws:PrincipalAccount}",
-            "config:ConfigurationRecorderServicePrincipal": [
-              "telemetry-enablement.observabilityadmin.amazonaws.com"
-            ]
+            "aws:ResourceAccount": "${aws:PrincipalAccount}"
           }
         },
         "Effect": "Allow",
         "Resource": [
           "*"
         ],
-        "Sid": "ReadOperationsForServiceLinkedRecorder"
+        "Sid": "ReadOperationsForConfigurationRecorders"
+      },
+      {
+        "Action": [
+          "config:AllowVendedLogDeliveryForResource"
+        ],
+        "Condition": {
+          "StringEquals": {
+            "aws:ResourceAccount": "${aws:PrincipalAccount}"
+          }
+        },
+        "Effect": "Allow",
+        "Resource": [
+          "arn:aws:config:*:*:configuration-recorder/*"
+        ],
+        "Sid": "TelemetryOperationsForConfigurationRecorderLogs"
       },
       {
         "Action": [
@@ -1821,15 +1833,26 @@
       "action": "config:DescribeConfigurationRecorders",
       "condition": {
         "StringEquals": {
-          "aws:ResourceAccount": "${aws:PrincipalAccount}",
-          "config:ConfigurationRecorderServicePrincipal": [
-            "telemetry-enablement.observabilityadmin.amazonaws.com"
-          ]
+          "aws:ResourceAccount": "${aws:PrincipalAccount}"
         }
       },
       "credentials_exposure": false,
       "data_access": false,
       "effective_action": "config:DescribeConfigurationRecorders",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Permissions management, Write",
+      "action": "config:AllowVendedLogDeliveryForResource",
+      "condition": {
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "config:AllowVendedLogDeliveryForResource",
       "privesc": false,
       "resource_exposure": false
     },
@@ -2574,6 +2597,6 @@
   "resource_exposure": true,
   "undocumented_actions": false,
   "unknown_actions": [],
-  "updatedate": "2026-11-19T22:07:08+00:00",
-  "version": "v18"
+  "updatedate": "2026-12-14T19:07:08+00:00",
+  "version": "v19"
 }
