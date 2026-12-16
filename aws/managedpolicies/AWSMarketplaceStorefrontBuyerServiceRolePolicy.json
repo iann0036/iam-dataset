@@ -1,0 +1,1055 @@
+{
+  "access_levels": [
+    "List",
+    "Read",
+    "Write"
+  ],
+  "arn": "arn:aws:iam::aws:policy/aws-service-role/AWSMarketplaceStorefrontBuyerServiceRolePolicy",
+  "createdate": "2026-12-15T19:07:08+00:00",
+  "credentials_exposure": false,
+  "data_access": false,
+  "deprecated": false,
+  "document": {
+    "Statement": [
+      {
+        "Action": [
+          "aws-marketplace:DescribeAgreement",
+          "aws-marketplace:GetAgreementTerms",
+          "aws-marketplace:SearchAgreements"
+        ],
+        "Condition": {
+          "StringEquals": {
+            "aws-marketplace:PartyType": "Acceptor"
+          }
+        },
+        "Effect": "Allow",
+        "Resource": "*",
+        "Sid": "BuyerAgreementRead"
+      },
+      {
+        "Action": [
+          "aws-marketplace:CreateAgreementRequest",
+          "aws-marketplace:AcceptAgreementRequest",
+          "aws-marketplace:UpdatePurchaseOrders",
+          "aws-marketplace:GetAgreementRequest",
+          "aws-marketplace:GetAgreementRequestApprovalPlans",
+          "aws-marketplace:StartAgreementApprovals",
+          "aws-marketplace:GetAgreementApproval"
+        ],
+        "Condition": {
+          "ForAllValues:StringEquals": {
+            "aws-marketplace:AgreementType": [
+              "PurchaseAgreement"
+            ]
+          },
+          "Null": {
+            "aws-marketplace:AgreementType": "false"
+          },
+          "StringEquals": {
+            "aws:ResourceAccount": "${aws:PrincipalAccount}"
+          }
+        },
+        "Effect": "Allow",
+        "Resource": "*",
+        "Sid": "BuyerAgreementWrite"
+      },
+      {
+        "Action": [
+          "events:PutRule",
+          "events:PutTargets",
+          "events:RemoveTargets",
+          "events:DeleteRule"
+        ],
+        "Condition": {
+          "StringEquals": {
+            "events:ManagedBy": "storefront.marketplace.amazonaws.com",
+            "events:creatorAccount": "${aws:PrincipalAccount}"
+          }
+        },
+        "Effect": "Allow",
+        "Resource": [
+          "arn:aws:events:*:*:rule/AWSMarketplaceStorefront-BuyerAgreementEvents",
+          "arn:aws:events:*:*:rule/AWSMarketplaceStorefront-BuyerDiscoveryEvents",
+          "arn:aws:events:*:*:rule/AWSMarketplaceStorefront-BuyerPrivateMarketplaceEvents"
+        ],
+        "Sid": "BuyerManagedRuleWrite"
+      },
+      {
+        "Action": [
+          "events:DescribeRule",
+          "events:ListTargetsByRule"
+        ],
+        "Condition": {
+          "StringEquals": {
+            "events:creatorAccount": "${aws:PrincipalAccount}"
+          }
+        },
+        "Effect": "Allow",
+        "Resource": [
+          "arn:aws:events:*:*:rule/AWSMarketplaceStorefront-BuyerAgreementEvents",
+          "arn:aws:events:*:*:rule/AWSMarketplaceStorefront-BuyerDiscoveryEvents",
+          "arn:aws:events:*:*:rule/AWSMarketplaceStorefront-BuyerPrivateMarketplaceEvents"
+        ],
+        "Sid": "BuyerManagedRuleRead"
+      },
+      {
+        "Action": [
+          "aws-marketplace:GetProduct",
+          "aws-marketplace:GetOffer",
+          "aws-marketplace:GetOfferTerms",
+          "aws-marketplace:GetOfferSet",
+          "aws-marketplace:ListPurchaseOptions"
+        ],
+        "Effect": "Allow",
+        "Resource": [
+          "arn:aws:aws-marketplace:::catalog/AWSMarketplace*/product/*",
+          "arn:aws:aws-marketplace:::catalog/AWSMarketplace*/offer/*",
+          "arn:aws:aws-marketplace:::catalog/AWSMarketplace*/offerSet/*",
+          "arn:aws:aws-marketplace:::catalog/AWSMarketplace*/purchaseOption/*"
+        ],
+        "Sid": "BuyerDiscoveryRead"
+      },
+      {
+        "Action": [
+          "aws-marketplace:ListEntities"
+        ],
+        "Effect": "Allow",
+        "Resource": "*",
+        "Sid": "PrivateMarketplaceEntityList"
+      },
+      {
+        "Action": [
+          "aws-marketplace:DescribeChangeSet"
+        ],
+        "Condition": {
+          "StringEquals": {
+            "aws:ResourceAccount": "${aws:PrincipalAccount}"
+          }
+        },
+        "Effect": "Allow",
+        "Resource": "arn:aws:aws-marketplace:*:*:AWSMarketplace/ChangeSet/*",
+        "Sid": "PrivateMarketplaceChangeSetRead"
+      },
+      {
+        "Action": [
+          "aws-marketplace:DescribeEntity"
+        ],
+        "Condition": {
+          "StringEquals": {
+            "aws:ResourceAccount": "${aws:PrincipalAccount}"
+          }
+        },
+        "Effect": "Allow",
+        "Resource": [
+          "arn:aws:aws-marketplace:*:*:AWSMarketplace/Experience/*",
+          "arn:aws:aws-marketplace:*:*:AWSMarketplace/Audience/*",
+          "arn:aws:aws-marketplace:*:*:AWSMarketplace/BrandingSettings/*",
+          "arn:aws:aws-marketplace:*:*:AWSMarketplace/ProcurementPolicy/*"
+        ],
+        "Sid": "PrivateMarketplaceEntityRead"
+      },
+      {
+        "Action": [
+          "aws-marketplace:DescribeEntity"
+        ],
+        "Condition": {
+          "StringEquals": {
+            "aws:ResourceOrgID": "${aws:PrincipalOrgID}"
+          }
+        },
+        "Effect": "Allow",
+        "Resource": [
+          "arn:aws:aws-marketplace:*:*:AWSMarketplace/Experience/*",
+          "arn:aws:aws-marketplace:*:*:AWSMarketplace/Audience/*",
+          "arn:aws:aws-marketplace:*:*:AWSMarketplace/BrandingSettings/*",
+          "arn:aws:aws-marketplace:*:*:AWSMarketplace/ProcurementPolicy/*"
+        ],
+        "Sid": "PrivateMarketplaceOrgSharedEntityRead"
+      },
+      {
+        "Action": [
+          "aws-marketplace:StartChangeSet"
+        ],
+        "Condition": {
+          "StringEquals": {
+            "aws:ResourceAccount": "${aws:PrincipalAccount}",
+            "catalog:ChangeType": [
+              "CreateExperience",
+              "UpdateExperience",
+              "RestrictExperience",
+              "ReviveExperience",
+              "AssociateAudience",
+              "DisassociateAudience",
+              "AllowProductProcurement",
+              "DenyProductProcurement",
+              "CreateProcurementPolicy",
+              "UpdateProcurementPolicy",
+              "CreateBrandingSettings",
+              "UpdateBrandingSettings"
+            ]
+          }
+        },
+        "Effect": "Allow",
+        "Resource": [
+          "arn:aws:aws-marketplace:*:*:AWSMarketplace/Experience/*",
+          "arn:aws:aws-marketplace:*:*:AWSMarketplace/ChangeSet/*"
+        ],
+        "Sid": "PrivateMarketplaceChangeSetWrite"
+      },
+      {
+        "Action": [
+          "bcm-data-exports:CreateExport"
+        ],
+        "Condition": {
+          "StringEquals": {
+            "aws:ResourceAccount": "${aws:PrincipalAccount}"
+          }
+        },
+        "Effect": "Allow",
+        "Resource": [
+          "arn:aws:bcm-data-exports:*:*:export/*",
+          "arn:aws:bcm-data-exports:*:*:table/COST_AND_USAGE_REPORT",
+          "arn:aws:billing::*:billingview/*"
+        ],
+        "Sid": "BillingConnectorExportCreate"
+      },
+      {
+        "Action": [
+          "bcm-data-exports:UpdateExport"
+        ],
+        "Condition": {
+          "StringEquals": {
+            "aws:ResourceAccount": "${aws:PrincipalAccount}"
+          }
+        },
+        "Effect": "Allow",
+        "Resource": [
+          "arn:aws:bcm-data-exports:*:*:export/awsmarketplacestorefront-cur*",
+          "arn:aws:bcm-data-exports:*:*:table/COST_AND_USAGE_REPORT",
+          "arn:aws:billing::*:billingview/*"
+        ],
+        "Sid": "BillingConnectorExportUpdate"
+      },
+      {
+        "Action": [
+          "bcm-data-exports:GetExport",
+          "bcm-data-exports:DeleteExport"
+        ],
+        "Condition": {
+          "StringEquals": {
+            "aws:ResourceAccount": "${aws:PrincipalAccount}"
+          }
+        },
+        "Effect": "Allow",
+        "Resource": "arn:aws:bcm-data-exports:*:*:export/awsmarketplacestorefront-cur*",
+        "Sid": "BillingConnectorExportReadDelete"
+      },
+      {
+        "Action": [
+          "bcm-data-exports:GetTable"
+        ],
+        "Condition": {
+          "StringEquals": {
+            "aws:ResourceAccount": "${aws:PrincipalAccount}"
+          }
+        },
+        "Effect": "Allow",
+        "Resource": "arn:aws:bcm-data-exports:*:*:table/COST_AND_USAGE_REPORT",
+        "Sid": "BillingConnectorExportTableRead"
+      },
+      {
+        "Action": [
+          "cur:PutReportDefinition",
+          "ce:GetCostAndUsage",
+          "organizations:DescribeOrganization",
+          "organizations:ListAccounts",
+          "ecs:ListClusters",
+          "ecs:ListTasks",
+          "eks:ListClusters",
+          "ecs:DescribeTaskDefinition",
+          "bcm-data-exports:ListExports",
+          "ce:ListCostAllocationTags",
+          "ec2:DescribeInstances",
+          "ec2:DescribeVolumes",
+          "ec2:DescribeSnapshots"
+        ],
+        "Condition": {
+          "StringEquals": {
+            "aws:ResourceAccount": "${aws:PrincipalAccount}"
+          }
+        },
+        "Effect": "Allow",
+        "Resource": "*",
+        "Sid": "BillingConnectorSameAccount"
+      },
+      {
+        "Action": [
+          "ecs:DescribeTasks",
+          "ecs:DescribeContainerInstances"
+        ],
+        "Condition": {
+          "StringEquals": {
+            "aws:ResourceAccount": "${aws:PrincipalAccount}"
+          }
+        },
+        "Effect": "Allow",
+        "Resource": [
+          "arn:aws:ecs:*:*:task/*",
+          "arn:aws:ecs:*:*:container-instance/*"
+        ],
+        "Sid": "BillingConnectorECSInventoryRead"
+      },
+      {
+        "Action": [
+          "eks:ListAddons",
+          "eks:DescribeAddon"
+        ],
+        "Condition": {
+          "StringEquals": {
+            "aws:ResourceAccount": "${aws:PrincipalAccount}"
+          }
+        },
+        "Effect": "Allow",
+        "Resource": [
+          "arn:aws:eks:*:*:cluster/*",
+          "arn:aws:eks:*:*:addon/*/*/*"
+        ],
+        "Sid": "BillingConnectorEKSAddonRead"
+      }
+    ],
+    "Version": "2012-10-17"
+  },
+  "effective_actions": [
+    {
+      "access_level": "Read",
+      "action": "aws-marketplace:DescribeAgreement",
+      "condition": {
+        "StringEquals": {
+          "aws-marketplace:PartyType": "Acceptor"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "aws-marketplace:DescribeAgreement",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "List",
+      "action": "aws-marketplace:GetAgreementTerms",
+      "condition": {
+        "StringEquals": {
+          "aws-marketplace:PartyType": "Acceptor"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "aws-marketplace:GetAgreementTerms",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "List",
+      "action": "aws-marketplace:SearchAgreements",
+      "condition": {
+        "StringEquals": {
+          "aws-marketplace:PartyType": "Acceptor"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "aws-marketplace:SearchAgreements",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Write",
+      "action": "aws-marketplace:CreateAgreementRequest",
+      "condition": {
+        "ForAllValues:StringEquals": {
+          "aws-marketplace:AgreementType": [
+            "PurchaseAgreement"
+          ]
+        },
+        "Null": {
+          "aws-marketplace:AgreementType": "false"
+        },
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "aws-marketplace:CreateAgreementRequest",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Write",
+      "action": "aws-marketplace:AcceptAgreementRequest",
+      "condition": {
+        "ForAllValues:StringEquals": {
+          "aws-marketplace:AgreementType": [
+            "PurchaseAgreement"
+          ]
+        },
+        "Null": {
+          "aws-marketplace:AgreementType": "false"
+        },
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "aws-marketplace:AcceptAgreementRequest",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Write",
+      "action": "aws-marketplace:UpdatePurchaseOrders",
+      "condition": {
+        "ForAllValues:StringEquals": {
+          "aws-marketplace:AgreementType": [
+            "PurchaseAgreement"
+          ]
+        },
+        "Null": {
+          "aws-marketplace:AgreementType": "false"
+        },
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "aws-marketplace:UpdatePurchaseOrders",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Read",
+      "action": "aws-marketplace:GetAgreementRequest",
+      "condition": {
+        "ForAllValues:StringEquals": {
+          "aws-marketplace:AgreementType": [
+            "PurchaseAgreement"
+          ]
+        },
+        "Null": {
+          "aws-marketplace:AgreementType": "false"
+        },
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "aws-marketplace:GetAgreementRequest",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Read",
+      "action": "aws-marketplace:GetAgreementRequestApprovalPlans",
+      "condition": {
+        "ForAllValues:StringEquals": {
+          "aws-marketplace:AgreementType": [
+            "PurchaseAgreement"
+          ]
+        },
+        "Null": {
+          "aws-marketplace:AgreementType": "false"
+        },
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "aws-marketplace:GetAgreementRequestApprovalPlans",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Write",
+      "action": "aws-marketplace:StartAgreementApprovals",
+      "condition": {
+        "ForAllValues:StringEquals": {
+          "aws-marketplace:AgreementType": [
+            "PurchaseAgreement"
+          ]
+        },
+        "Null": {
+          "aws-marketplace:AgreementType": "false"
+        },
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "aws-marketplace:StartAgreementApprovals",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Read",
+      "action": "aws-marketplace:GetAgreementApproval",
+      "condition": {
+        "ForAllValues:StringEquals": {
+          "aws-marketplace:AgreementType": [
+            "PurchaseAgreement"
+          ]
+        },
+        "Null": {
+          "aws-marketplace:AgreementType": "false"
+        },
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "aws-marketplace:GetAgreementApproval",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Write",
+      "action": "events:PutRule",
+      "condition": {
+        "StringEquals": {
+          "events:ManagedBy": "storefront.marketplace.amazonaws.com",
+          "events:creatorAccount": "${aws:PrincipalAccount}"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "events:PutRule",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Write",
+      "action": "events:PutTargets",
+      "condition": {
+        "StringEquals": {
+          "events:ManagedBy": "storefront.marketplace.amazonaws.com",
+          "events:creatorAccount": "${aws:PrincipalAccount}"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "events:PutTargets",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Write",
+      "action": "events:RemoveTargets",
+      "condition": {
+        "StringEquals": {
+          "events:ManagedBy": "storefront.marketplace.amazonaws.com",
+          "events:creatorAccount": "${aws:PrincipalAccount}"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "events:RemoveTargets",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Write",
+      "action": "events:DeleteRule",
+      "condition": {
+        "StringEquals": {
+          "events:ManagedBy": "storefront.marketplace.amazonaws.com",
+          "events:creatorAccount": "${aws:PrincipalAccount}"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "events:DeleteRule",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Read",
+      "action": "events:DescribeRule",
+      "condition": {
+        "StringEquals": {
+          "events:creatorAccount": "${aws:PrincipalAccount}"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "events:DescribeRule",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "List",
+      "action": "events:ListTargetsByRule",
+      "condition": {
+        "StringEquals": {
+          "events:creatorAccount": "${aws:PrincipalAccount}"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "events:ListTargetsByRule",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Read",
+      "action": "aws-marketplace:GetProduct",
+      "condition": null,
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "aws-marketplace:GetProduct",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Read",
+      "action": "aws-marketplace:GetOffer",
+      "condition": null,
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "aws-marketplace:GetOffer",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Read",
+      "action": "aws-marketplace:GetOfferTerms",
+      "condition": null,
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "aws-marketplace:GetOfferTerms",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Read",
+      "action": "aws-marketplace:GetOfferSet",
+      "condition": null,
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "aws-marketplace:GetOfferSet",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "List",
+      "action": "aws-marketplace:ListPurchaseOptions",
+      "condition": null,
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "aws-marketplace:ListPurchaseOptions",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "List",
+      "action": "aws-marketplace:ListEntities",
+      "condition": null,
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "aws-marketplace:ListEntities",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Read",
+      "action": "aws-marketplace:DescribeChangeSet",
+      "condition": {
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "aws-marketplace:DescribeChangeSet",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Read",
+      "action": "aws-marketplace:DescribeEntity",
+      "condition": {
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "aws-marketplace:DescribeEntity",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Read",
+      "action": "aws-marketplace:DescribeEntity",
+      "condition": {
+        "StringEquals": {
+          "aws:ResourceOrgID": "${aws:PrincipalOrgID}"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "aws-marketplace:DescribeEntity",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Write",
+      "action": "aws-marketplace:StartChangeSet",
+      "condition": {
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}",
+          "catalog:ChangeType": [
+            "CreateExperience",
+            "UpdateExperience",
+            "RestrictExperience",
+            "ReviveExperience",
+            "AssociateAudience",
+            "DisassociateAudience",
+            "AllowProductProcurement",
+            "DenyProductProcurement",
+            "CreateProcurementPolicy",
+            "UpdateProcurementPolicy",
+            "CreateBrandingSettings",
+            "UpdateBrandingSettings"
+          ]
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "aws-marketplace:StartChangeSet",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Write",
+      "action": "bcm-data-exports:CreateExport",
+      "condition": {
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "bcm-data-exports:CreateExport",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Write",
+      "action": "bcm-data-exports:UpdateExport",
+      "condition": {
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "bcm-data-exports:UpdateExport",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Read",
+      "action": "bcm-data-exports:GetExport",
+      "condition": {
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "bcm-data-exports:GetExport",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Write",
+      "action": "bcm-data-exports:DeleteExport",
+      "condition": {
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "bcm-data-exports:DeleteExport",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Read",
+      "action": "bcm-data-exports:GetTable",
+      "condition": {
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "bcm-data-exports:GetTable",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Write",
+      "action": "cur:PutReportDefinition",
+      "condition": {
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "cur:PutReportDefinition",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Read",
+      "action": "ce:GetCostAndUsage",
+      "condition": {
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "ce:GetCostAndUsage",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Read",
+      "action": "organizations:DescribeOrganization",
+      "condition": {
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "organizations:DescribeOrganization",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "List",
+      "action": "organizations:ListAccounts",
+      "condition": {
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "organizations:ListAccounts",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "List",
+      "action": "ecs:ListClusters",
+      "condition": {
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "ecs:ListClusters",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "List",
+      "action": "ecs:ListTasks",
+      "condition": {
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "ecs:ListTasks",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "List",
+      "action": "eks:ListClusters",
+      "condition": {
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "eks:ListClusters",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Read",
+      "action": "ecs:DescribeTaskDefinition",
+      "condition": {
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "ecs:DescribeTaskDefinition",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "List",
+      "action": "bcm-data-exports:ListExports",
+      "condition": {
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "bcm-data-exports:ListExports",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "List",
+      "action": "ce:ListCostAllocationTags",
+      "condition": {
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "ce:ListCostAllocationTags",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "List",
+      "action": "ec2:DescribeInstances",
+      "condition": {
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "ec2:DescribeInstances",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "List",
+      "action": "ec2:DescribeVolumes",
+      "condition": {
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "ec2:DescribeVolumes",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "List",
+      "action": "ec2:DescribeSnapshots",
+      "condition": {
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "ec2:DescribeSnapshots",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Read",
+      "action": "ecs:DescribeTasks",
+      "condition": {
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "ecs:DescribeTasks",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Read",
+      "action": "ecs:DescribeContainerInstances",
+      "condition": {
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "ecs:DescribeContainerInstances",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "List",
+      "action": "eks:ListAddons",
+      "condition": {
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "eks:ListAddons",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Read",
+      "action": "eks:DescribeAddon",
+      "condition": {
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "eks:DescribeAddon",
+      "privesc": false,
+      "resource_exposure": false
+    }
+  ],
+  "grantless": false,
+  "malformed": false,
+  "name": "AWSMarketplaceStorefrontBuyerServiceRolePolicy",
+  "privesc": false,
+  "resource_exposure": false,
+  "undocumented_actions": false,
+  "unknown_actions": [],
+  "updatedate": "2026-12-15T19:07:08+00:00",
+  "version": "v1"
+}

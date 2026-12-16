@@ -5,7 +5,7 @@
     "Write"
   ],
   "arn": "arn:aws:iam::aws:policy/service-role/AIDevOpsChannelAccessPolicy",
-  "createdate": "2026-10-26T22:17:07+00:00",
+  "createdate": "2026-12-15T21:17:07+00:00",
   "credentials_exposure": false,
   "data_access": false,
   "deprecated": false,
@@ -53,7 +53,8 @@
           "aidevops:ListExecutions",
           "aidevops:ListJournalRecords",
           "aidevops:GetAssociation",
-          "aidevops:ListAssociations"
+          "aidevops:ListAssociations",
+          "aidevops:GetAgentSpace"
         ],
         "Condition": {
           "StringEquals": {
@@ -66,6 +67,24 @@
           "arn:aws:aidevops:*:*:agentspace/${aws:PrincipalTag/AgentSpaceId}/*"
         ],
         "Sid": "AllowAgentSpaceActions"
+      },
+      {
+        "Action": [
+          "support:CreateCase",
+          "support:DescribeCases",
+          "support:DescribeSupportedLanguages"
+        ],
+        "Condition": {
+          "Null": {
+            "aws:PrincipalTag/AgentSpaceId": "false"
+          },
+          "StringEquals": {
+            "aws:ResourceAccount": "${aws:PrincipalAccount}"
+          }
+        },
+        "Effect": "Allow",
+        "Resource": "*",
+        "Sid": "AllowSupportCaseActions"
       }
     ],
     "Version": "2012-10-17"
@@ -476,6 +495,71 @@
       "effective_action": "aidevops:ListAssociations",
       "privesc": false,
       "resource_exposure": false
+    },
+    {
+      "access_level": "Read",
+      "action": "aidevops:GetAgentSpace",
+      "condition": {
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "aidevops:GetAgentSpace",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Write",
+      "action": "support:CreateCase",
+      "condition": {
+        "Null": {
+          "aws:PrincipalTag/AgentSpaceId": "false"
+        },
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "support:CreateCase",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Read",
+      "action": "support:DescribeCases",
+      "condition": {
+        "Null": {
+          "aws:PrincipalTag/AgentSpaceId": "false"
+        },
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "support:DescribeCases",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Read",
+      "action": "support:DescribeSupportedLanguages",
+      "condition": {
+        "Null": {
+          "aws:PrincipalTag/AgentSpaceId": "false"
+        },
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "support:DescribeSupportedLanguages",
+      "privesc": false,
+      "resource_exposure": false
     }
   ],
   "grantless": false,
@@ -485,6 +569,6 @@
   "resource_exposure": false,
   "undocumented_actions": false,
   "unknown_actions": [],
-  "updatedate": "2026-10-26T22:17:07+00:00",
-  "version": "v2"
+  "updatedate": "2026-12-15T21:17:07+00:00",
+  "version": "v3"
 }
