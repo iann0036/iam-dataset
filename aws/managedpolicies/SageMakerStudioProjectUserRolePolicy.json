@@ -8,7 +8,7 @@
     "Unknown"
   ],
   "arn": "arn:aws:iam::aws:policy/SageMakerStudioProjectUserRolePolicy",
-  "createdate": "2026-11-13T20:47:08+00:00",
+  "createdate": "2026-12-16T21:50:49+00:00",
   "credentials_exposure": true,
   "data_access": true,
   "deprecated": false,
@@ -273,6 +273,7 @@
           "arn:aws:glue:*:*:blueprint/*",
           "arn:aws:glue:*:*:job/*",
           "arn:aws:glue:*:*:dataQualityRuleset/*",
+          "arn:aws:glue:*:*:dataQualityEvaluationConfig/*",
           "arn:aws:glue:*:*:workflow/*"
         ],
         "Sid": "GlueCreateAndTagPermissions"
@@ -305,6 +306,7 @@
           "arn:aws:glue:*:*:blueprint/*",
           "arn:aws:glue:*:*:job/*",
           "arn:aws:glue:*:*:dataQualityRuleset/*",
+          "arn:aws:glue:*:*:dataQualityEvaluationConfig/*",
           "arn:aws:glue:*:*:workflow/*"
         ],
         "Sid": "GlueTagSessionPermissions"
@@ -347,6 +349,7 @@
           "arn:aws:glue:*:*:blueprint/*",
           "arn:aws:glue:*:*:job/*",
           "arn:aws:glue:*:*:dataQualityRuleset/*",
+          "arn:aws:glue:*:*:dataQualityEvaluationConfig/*",
           "arn:aws:glue:*:*:workflow/*"
         ],
         "Sid": "GluePermissions"
@@ -507,7 +510,7 @@
         },
         "Effect": "Allow",
         "Resource": "*",
-        "Sid": "AirflowActionsForTaggedEnvironments"
+        "Sid": "AirflowTaggedEnv"
       },
       {
         "Action": [
@@ -588,7 +591,7 @@
         },
         "Effect": "Allow",
         "Resource": "*",
-        "Sid": "AirflowS3GetAccountPublicAccessBlock"
+        "Sid": "AirflowS3PAB"
       },
       {
         "Action": [
@@ -650,7 +653,7 @@
         },
         "Effect": "Allow",
         "Resource": "*",
-        "Sid": "DataLakeCrossAccountS3Permissions"
+        "Sid": "DLCrossAcctS3"
       },
       {
         "Action": [
@@ -668,7 +671,7 @@
         },
         "Effect": "Allow",
         "Resource": "*",
-        "Sid": "DataLakeCrossAccountKMSPermissions"
+        "Sid": "DLCrossAcctKms"
       },
       {
         "Action": [
@@ -746,7 +749,7 @@
         "Resource": [
           "arn:aws:s3:::${aws:PrincipalTag/DomainBucketName}"
         ],
-        "Sid": "ListDomainBucketFromAthenaCatalog"
+        "Sid": "AthenaCatalogDomainBkt"
       },
       {
         "Action": [
@@ -934,6 +937,7 @@
           "athena:GetQueryExecution",
           "athena:GetQueryResults",
           "athena:GetQueryResultsStream",
+          "athena:GetQueryResultStream",
           "athena:GetQueryRuntimeStatistics",
           "athena:GetSession",
           "athena:GetSessionStatus",
@@ -1047,7 +1051,7 @@
         },
         "Effect": "Allow",
         "NotResource": "arn:aws:glue:*:*:database/default",
-        "Sid": "AllowGlueGetDatabasesExceptDefault"
+        "Sid": "GlueGetDbsNoDefault"
       },
       {
         "Action": [
@@ -1283,7 +1287,7 @@
         },
         "Effect": "Allow",
         "Resource": "*",
-        "Sid": "SetSourceIdentityForAssumeAccessRole"
+        "Sid": "SetSrcIdAccessRole"
       },
       {
         "Action": [
@@ -1615,6 +1619,16 @@
       },
       {
         "Action": [
+          "redshift-data:BatchExecuteStatement",
+          "redshift-data:ExecuteStatement",
+          "redshift-data:ListDatabases"
+        ],
+        "Effect": "Allow",
+        "Resource": "arn:aws:redshift-serverless:*:*:workgroup/express/express-default",
+        "Sid": "RSExpress"
+      },
+      {
+        "Action": [
           "tag:GetResources"
         ],
         "Condition": {
@@ -1662,9 +1676,7 @@
       {
         "Action": [
           "elasticmapreduce:DescribeCluster",
-          "elasticmapreduce:ListInstances",
-          "elasticmapreduce:ListInstanceFleets",
-          "elasticmapreduce:ListInstanceGroups",
+          "elasticmapreduce:ListInstance*",
           "elasticmapreduce:ListBootstrapActions",
           "elasticmapreduce:GetManagedScalingPolicy",
           "elasticmapreduce:GetOnClusterAppUIPresignedURL",
@@ -1689,6 +1701,7 @@
           "elasticmapreduce:ListClusters",
           "elasticmapreduce:CreatePersistentAppUI",
           "elasticmapreduce:DescribePersistentAppUI",
+          "elasticmapreduce:DescribeSecurityConfiguration",
           "pricing:GetProducts"
         ],
         "Effect": "Allow",
@@ -1910,7 +1923,7 @@
         ],
         "Effect": "Allow",
         "Resource": "*",
-        "Sid": "EC2PermissionsForNotebookExecution"
+        "Sid": "NotebookExecEc2"
       },
       {
         "Action": [
@@ -2141,7 +2154,7 @@
         "Resource": [
           "arn:aws:bedrock:*:*:data-automation-profile/*"
         ],
-        "Sid": "InvokeDataAutomationAsyncPermissions"
+        "Sid": "InvokeBDAAsync"
       },
       {
         "Action": [
@@ -2158,7 +2171,7 @@
         },
         "Effect": "Allow",
         "Resource": "*",
-        "Sid": "InvokeBedrockInlineAgentPermissions"
+        "Sid": "InvokeInlineAgent"
       },
       {
         "Action": [
@@ -2175,7 +2188,7 @@
         },
         "Effect": "Allow",
         "Resource": "*",
-        "Sid": "BedrockInvokeInlineAgentPermissions"
+        "Sid": "BedrockInlineAgent"
       },
       {
         "Action": [
@@ -2201,7 +2214,7 @@
         },
         "Effect": "Allow",
         "Resource": "*",
-        "Sid": "ListBedrockEvaluationJobPermissions"
+        "Sid": "ListBedrockEvalJobs"
       },
       {
         "Action": [
@@ -2375,7 +2388,7 @@
         },
         "Effect": "Allow",
         "Resource": "arn:aws:secretsmanager:*:*:secret:amazon-bedrock*",
-        "Sid": "SecretsManagerPermissionsForBedrock"
+        "Sid": "BedrockSecrets"
       },
       {
         "Action": [
@@ -2396,7 +2409,7 @@
         },
         "Effect": "Allow",
         "Resource": "arn:aws:kms:*:*:key/${aws:PrincipalTag/KmsKeyId}",
-        "Sid": "SecretKmsPermissionsForBedrockIDE"
+        "Sid": "BedrockIDESecretKms"
       },
       {
         "Action": [
@@ -2432,7 +2445,7 @@
         },
         "Effect": "Allow",
         "Resource": "arn:aws:lambda:*:*:function:amazon-bedrock-ide-*",
-        "Sid": "InvokeFunctionForAmazonBedrockIDE"
+        "Sid": "BedrockIDEInvokeFn"
       },
       {
         "Action": [
@@ -2512,7 +2525,7 @@
         },
         "Effect": "Allow",
         "Resource": "*",
-        "Sid": "DataConnectionAllProjectResources"
+        "Sid": "DataConnAllProjRes"
       },
       {
         "Action": [
@@ -2753,7 +2766,7 @@
         },
         "Effect": "Allow",
         "Resource": "*",
-        "Sid": "RAMGetResourceSharesViaLakeFormation"
+        "Sid": "RAMSharesViaLF"
       },
       {
         "Action": [
@@ -7884,6 +7897,20 @@
     },
     {
       "access_level": "Read",
+      "action": "athena:GetQueryResultStream",
+      "condition": {
+        "StringEquals": {
+          "aws:ResourceTag/AmazonDataZoneProject": "${aws:PrincipalTag/AmazonDataZoneProject}"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "athena:GetQueryResultStream",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Read",
       "action": "athena:GetQueryRuntimeStatistics",
       "condition": {
         "StringEquals": {
@@ -11355,6 +11382,36 @@
       "resource_exposure": false
     },
     {
+      "access_level": "Write",
+      "action": "redshift-data:BatchExecuteStatement",
+      "condition": null,
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "redshift-data:BatchExecuteStatement",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Write",
+      "action": "redshift-data:ExecuteStatement",
+      "condition": null,
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "redshift-data:ExecuteStatement",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Read",
+      "action": "redshift-data:ListDatabases",
+      "condition": null,
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "redshift-data:ListDatabases",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
       "access_level": "Read",
       "action": "tag:GetResources",
       "condition": {
@@ -11454,21 +11511,7 @@
     },
     {
       "access_level": "Read",
-      "action": "elasticmapreduce:ListInstances",
-      "condition": {
-        "StringEquals": {
-          "aws:ResourceTag/AmazonDataZoneProject": "${aws:PrincipalTag/AmazonDataZoneProject}"
-        }
-      },
-      "credentials_exposure": false,
-      "data_access": false,
-      "effective_action": "elasticmapreduce:ListInstances",
-      "privesc": false,
-      "resource_exposure": false
-    },
-    {
-      "access_level": "Read",
-      "action": "elasticmapreduce:ListInstanceFleets",
+      "action": "elasticmapreduce:ListInstance*",
       "condition": {
         "StringEquals": {
           "aws:ResourceTag/AmazonDataZoneProject": "${aws:PrincipalTag/AmazonDataZoneProject}"
@@ -11482,7 +11525,7 @@
     },
     {
       "access_level": "Read",
-      "action": "elasticmapreduce:ListInstanceGroups",
+      "action": "elasticmapreduce:ListInstance*",
       "condition": {
         "StringEquals": {
           "aws:ResourceTag/AmazonDataZoneProject": "${aws:PrincipalTag/AmazonDataZoneProject}"
@@ -11491,6 +11534,20 @@
       "credentials_exposure": false,
       "data_access": false,
       "effective_action": "elasticmapreduce:ListInstanceGroups",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Read",
+      "action": "elasticmapreduce:ListInstance*",
+      "condition": {
+        "StringEquals": {
+          "aws:ResourceTag/AmazonDataZoneProject": "${aws:PrincipalTag/AmazonDataZoneProject}"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "elasticmapreduce:ListInstances",
       "privesc": false,
       "resource_exposure": false
     },
@@ -11751,6 +11808,16 @@
       "credentials_exposure": false,
       "data_access": false,
       "effective_action": "elasticmapreduce:DescribePersistentAppUI",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Read",
+      "action": "elasticmapreduce:DescribeSecurityConfiguration",
+      "condition": null,
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "elasticmapreduce:DescribeSecurityConfiguration",
       "privesc": false,
       "resource_exposure": false
     },
@@ -15298,6 +15365,6 @@
   "resource_exposure": true,
   "undocumented_actions": true,
   "unknown_actions": [],
-  "updatedate": "2026-11-13T20:47:08+00:00",
-  "version": "v77"
+  "updatedate": "2026-12-16T21:50:49+00:00",
+  "version": "v78"
 }

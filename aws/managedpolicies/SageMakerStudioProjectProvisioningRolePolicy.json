@@ -7,7 +7,7 @@
     "Permissions management"
   ],
   "arn": "arn:aws:iam::aws:policy/service-role/SageMakerStudioProjectProvisioningRolePolicy",
-  "createdate": "2026-11-17T21:17:09+00:00",
+  "createdate": "2026-12-16T22:27:07+00:00",
   "credentials_exposure": true,
   "data_access": true,
   "deprecated": false,
@@ -158,7 +158,7 @@
         ],
         "Effect": "Allow",
         "Resource": "*",
-        "Sid": "DataZoneEnvironmentResources"
+        "Sid": "DZEnvResources"
       },
       {
         "Action": [
@@ -1348,6 +1348,7 @@
           "redshift-serverless:ListTagsForResource",
           "redshift-serverless:ListSnapshotCopyConfigurations",
           "redshift-serverless:GetNamespace",
+          "redshift-serverless:GetExpressConfiguration",
           "redshift-serverless:GetWorkgroup"
         ],
         "Condition": {
@@ -1383,7 +1384,7 @@
         "Resource": [
           "arn:aws:redshift:*:*:datashare:*/*"
         ],
-        "Sid": "RedshiftDataShare"
+        "Sid": "RSDataShare"
       },
       {
         "Action": [
@@ -1508,7 +1509,10 @@
           "ec2:DescribeRouteTables",
           "ec2:DescribeSubnets",
           "ec2:DescribeAccountAttributes",
-          "ec2:DescribeAvailabilityZones"
+          "ec2:DescribeAvailabilityZones",
+          "ec2:DescribeNetworkInterfaces",
+          "ec2:DetachNetworkInterface",
+          "ec2:DeleteNetworkInterface"
         ],
         "Effect": "Allow",
         "Resource": "*",
@@ -1838,6 +1842,19 @@
       },
       {
         "Action": [
+          "kms:GenerateDataKey"
+        ],
+        "Condition": {
+          "StringLike": {
+            "kms:ViaService": "athena.*.amazonaws.com"
+          }
+        },
+        "Effect": "Allow",
+        "Resource": "*",
+        "Sid": "AthenaKms"
+      },
+      {
+        "Action": [
           "secretsmanager:DescribeSecret",
           "secretsmanager:CreateSecret",
           "secretsmanager:UpdateSecret",
@@ -2040,7 +2057,12 @@
           "emr-serverless:DeleteApplication",
           "emr-serverless:GetApplication",
           "emr-serverless:StopApplication",
-          "emr-serverless:UpdateApplication"
+          "emr-serverless:UpdateApplication",
+          "aoss:CreateCollection",
+          "aoss:UpdateCollection",
+          "aoss:DeleteCollection",
+          "aoss:TagResource",
+          "aoss:ListTagsForResource"
         ],
         "Condition": {
           "Null": {
@@ -2052,7 +2074,7 @@
         },
         "Effect": "Allow",
         "Resource": "*",
-        "Sid": "EmrSMng"
+        "Sid": "ProjectPermission"
       },
       {
         "Action": [
@@ -2152,7 +2174,7 @@
         },
         "Effect": "Allow",
         "Resource": "arn:aws:sagemaker:*:*:mlflow-app/*",
-        "Sid": "MLFlowServerlessDescribeDelete"
+        "Sid": "MLFlowSlsDescDel"
       },
       {
         "Action": [
@@ -2199,25 +2221,6 @@
         "Effect": "Allow",
         "Resource": "*",
         "Sid": "GetAoss"
-      },
-      {
-        "Action": [
-          "aoss:CreateCollection",
-          "aoss:UpdateCollection",
-          "aoss:DeleteCollection",
-          "aoss:TagResource"
-        ],
-        "Condition": {
-          "Null": {
-            "aws:ResourceTag/AmazonDataZoneProject": "false"
-          },
-          "StringEquals": {
-            "aws:ResourceAccount": "${aws:PrincipalAccount}"
-          }
-        },
-        "Effect": "Allow",
-        "Resource": "*",
-        "Sid": "AossCollections"
       },
       {
         "Action": [
@@ -2807,7 +2810,7 @@
         "Resource": [
           "arn:aws:quicksight:*:*:*"
         ],
-        "Sid": "QuickSightResources"
+        "Sid": "QSResources"
       },
       {
         "Action": [
@@ -2944,7 +2947,7 @@
         },
         "Effect": "Allow",
         "Resource": "*",
-        "Sid": "ResourceTagsUnTagPermissions"
+        "Sid": "UntagRes"
       },
       {
         "Action": [
@@ -6273,6 +6276,20 @@
     },
     {
       "access_level": "Read",
+      "action": "redshift-serverless:GetExpressConfiguration",
+      "condition": {
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "redshift-serverless:GetExpressConfiguration",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Read",
       "action": "redshift-serverless:GetWorkgroup",
       "condition": {
         "StringEquals": {
@@ -6614,6 +6631,36 @@
       "credentials_exposure": false,
       "data_access": false,
       "effective_action": "ec2:DescribeAvailabilityZones",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "List",
+      "action": "ec2:DescribeNetworkInterfaces",
+      "condition": null,
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "ec2:DescribeNetworkInterfaces",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Write",
+      "action": "ec2:DetachNetworkInterface",
+      "condition": null,
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "ec2:DetachNetworkInterface",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Write",
+      "action": "ec2:DeleteNetworkInterface",
+      "condition": null,
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "ec2:DeleteNetworkInterface",
       "privesc": false,
       "resource_exposure": false
     },
@@ -7392,6 +7439,20 @@
       "resource_exposure": false
     },
     {
+      "access_level": "Write",
+      "action": "kms:GenerateDataKey",
+      "condition": {
+        "StringLike": {
+          "kms:ViaService": "athena.*.amazonaws.com"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "kms:GenerateDataKey",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
       "access_level": "Read",
       "action": "secretsmanager:DescribeSecret",
       "condition": {
@@ -7911,6 +7972,91 @@
     },
     {
       "access_level": "Write",
+      "action": "aoss:CreateCollection",
+      "condition": {
+        "Null": {
+          "aws:ResourceTag/AmazonDataZoneProject": "false"
+        },
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "aoss:CreateCollection",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Write",
+      "action": "aoss:UpdateCollection",
+      "condition": {
+        "Null": {
+          "aws:ResourceTag/AmazonDataZoneProject": "false"
+        },
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "aoss:UpdateCollection",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Write",
+      "action": "aoss:DeleteCollection",
+      "condition": {
+        "Null": {
+          "aws:ResourceTag/AmazonDataZoneProject": "false"
+        },
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "aoss:DeleteCollection",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Tagging, Write",
+      "action": "aoss:TagResource",
+      "condition": {
+        "Null": {
+          "aws:ResourceTag/AmazonDataZoneProject": "false"
+        },
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "aoss:TagResource",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "List",
+      "action": "aoss:ListTagsForResource",
+      "condition": {
+        "Null": {
+          "aws:ResourceTag/AmazonDataZoneProject": "false"
+        },
+        "StringEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "aoss:ListTagsForResource",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Write",
       "action": "ec2:CreateNetworkInterface",
       "condition": {
         "StringEquals": {
@@ -8168,74 +8314,6 @@
       "credentials_exposure": false,
       "data_access": false,
       "effective_action": "aoss:BatchGetCollection",
-      "privesc": false,
-      "resource_exposure": false
-    },
-    {
-      "access_level": "Write",
-      "action": "aoss:CreateCollection",
-      "condition": {
-        "Null": {
-          "aws:ResourceTag/AmazonDataZoneProject": "false"
-        },
-        "StringEquals": {
-          "aws:ResourceAccount": "${aws:PrincipalAccount}"
-        }
-      },
-      "credentials_exposure": false,
-      "data_access": false,
-      "effective_action": "aoss:CreateCollection",
-      "privesc": false,
-      "resource_exposure": false
-    },
-    {
-      "access_level": "Write",
-      "action": "aoss:UpdateCollection",
-      "condition": {
-        "Null": {
-          "aws:ResourceTag/AmazonDataZoneProject": "false"
-        },
-        "StringEquals": {
-          "aws:ResourceAccount": "${aws:PrincipalAccount}"
-        }
-      },
-      "credentials_exposure": false,
-      "data_access": false,
-      "effective_action": "aoss:UpdateCollection",
-      "privesc": false,
-      "resource_exposure": false
-    },
-    {
-      "access_level": "Write",
-      "action": "aoss:DeleteCollection",
-      "condition": {
-        "Null": {
-          "aws:ResourceTag/AmazonDataZoneProject": "false"
-        },
-        "StringEquals": {
-          "aws:ResourceAccount": "${aws:PrincipalAccount}"
-        }
-      },
-      "credentials_exposure": false,
-      "data_access": false,
-      "effective_action": "aoss:DeleteCollection",
-      "privesc": false,
-      "resource_exposure": false
-    },
-    {
-      "access_level": "Tagging, Write",
-      "action": "aoss:TagResource",
-      "condition": {
-        "Null": {
-          "aws:ResourceTag/AmazonDataZoneProject": "false"
-        },
-        "StringEquals": {
-          "aws:ResourceAccount": "${aws:PrincipalAccount}"
-        }
-      },
-      "credentials_exposure": false,
-      "data_access": false,
-      "effective_action": "aoss:TagResource",
       "privesc": false,
       "resource_exposure": false
     },
@@ -12044,6 +12122,6 @@
   "resource_exposure": true,
   "undocumented_actions": false,
   "unknown_actions": [],
-  "updatedate": "2026-11-17T21:17:09+00:00",
-  "version": "v86"
+  "updatedate": "2026-12-16T22:27:07+00:00",
+  "version": "v87"
 }

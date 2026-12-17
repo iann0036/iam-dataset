@@ -8,7 +8,7 @@
     "Unknown"
   ],
   "arn": "arn:aws:iam::aws:policy/SageMakerStudioAdminIAMDefaultExecutionPolicy",
-  "createdate": "2026-11-17T21:17:08+00:00",
+  "createdate": "2026-12-16T22:15:11+00:00",
   "credentials_exposure": true,
   "data_access": true,
   "deprecated": false,
@@ -585,7 +585,8 @@
           "redshift:GetClusterCredentialsWithIAM",
           "redshift:AuthorizeDataShare",
           "redshift:AssociateDataShareConsumer",
-          "redshift-serverless:GetCredentials"
+          "redshift-serverless:GetCredentials",
+          "redshift-serverless:GetExpressConfiguration"
         ],
         "Effect": "Allow",
         "Resource": "*",
@@ -624,6 +625,7 @@
         "Action": [
           "airflow-serverless:List*",
           "airflow-serverless:Get*",
+          "airflow-serverless:CreateAirflowUiUrl",
           "airflow-serverless:CreateWorkflow",
           "airflow-serverless:UpdateWorkflow",
           "airflow-serverless:DeleteWorkflow",
@@ -913,6 +915,19 @@
         "Effect": "Allow",
         "Resource": "*",
         "Sid": "GlueKms"
+      },
+      {
+        "Action": [
+          "kms:GenerateDataKey"
+        ],
+        "Condition": {
+          "StringLike": {
+            "kms:ViaService": "athena.*.amazonaws.com"
+          }
+        },
+        "Effect": "Allow",
+        "Resource": "*",
+        "Sid": "AthenaKms"
       },
       {
         "Action": [
@@ -31048,6 +31063,16 @@
     },
     {
       "access_level": "Read",
+      "action": "redshift-serverless:GetExpressConfiguration",
+      "condition": null,
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "redshift-serverless:GetExpressConfiguration",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Read",
       "action": "bedrock:*",
       "condition": null,
       "credentials_exposure": false,
@@ -35687,6 +35712,16 @@
       "resource_exposure": false
     },
     {
+      "access_level": "Read",
+      "action": "airflow-serverless:CreateAirflowUiUrl",
+      "condition": null,
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "airflow-serverless:CreateAirflowUiUrl",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
       "access_level": "Write",
       "action": "airflow-serverless:CreateWorkflow",
       "condition": null,
@@ -37556,6 +37591,20 @@
       "credentials_exposure": false,
       "data_access": false,
       "effective_action": "kms:GenerateDataKeyWithoutPlaintext",
+      "privesc": false,
+      "resource_exposure": false
+    },
+    {
+      "access_level": "Write",
+      "action": "kms:GenerateDataKey",
+      "condition": {
+        "StringLike": {
+          "kms:ViaService": "athena.*.amazonaws.com"
+        }
+      },
+      "credentials_exposure": false,
+      "data_access": false,
+      "effective_action": "kms:GenerateDataKey",
       "privesc": false,
       "resource_exposure": false
     },
@@ -47436,6 +47485,6 @@
   "resource_exposure": true,
   "undocumented_actions": true,
   "unknown_actions": [],
-  "updatedate": "2026-11-17T21:17:08+00:00",
-  "version": "v30"
+  "updatedate": "2026-12-16T22:15:11+00:00",
+  "version": "v31"
 }
