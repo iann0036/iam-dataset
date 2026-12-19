@@ -117313,12 +117313,12 @@
             "type": "string"
           },
           "analysisQuery.identitySelector.identity": {
-            "description": "Required. The identity appear in the form of principals in [IAM policy binding](https://cloud.google.com/iam/reference/rest/v1/Binding). The examples of supported forms are: \"user:mike@example.com\", \"group:admins@example.com\", \"domain:google.com\", \"serviceAccount:my-project-id@appspot.gserviceaccount.com\". Notice that wildcard characters (such as * and ?) are not supported. You must give a specific identity.",
+            "description": "Required. The identity, specified in the form of a principal in an [IAM policy binding](https://cloud.google.com/iam/reference/rest/v1/Binding). Examples of supported forms are: `\"user:mike@example.com\"`, `\"group:admins@example.com\"`, `\"domain:google.com\"`, `\"serviceAccount:my-project-id@appspot.gserviceaccount.com\"`. Wildcard characters (such as `*` and `?`) aren't supported. You must provide a specific identity.",
             "location": "query",
             "type": "string"
           },
           "analysisQuery.options.analyzeServiceAccountImpersonation": {
-            "description": "Optional. If true, the response will include access analysis from identities to resources via service account impersonation. This is a very expensive operation, because many derived queries will be executed. We highly recommend you use AssetService.AnalyzeIamPolicyLongrunning RPC instead. For example, if the request analyzes for which resources user A has permission P, and there's an IAM policy states user A has iam.serviceAccounts.getAccessToken permission to a service account SA, and there's another IAM policy states service account SA has permission P to a Google Cloud folder F, then user A potentially has access to the Google Cloud folder F. And those advanced analysis results will be included in AnalyzeIamPolicyResponse.service_account_impersonation_analysis. Another example, if the request analyzes for who has permission P to a Google Cloud folder F, and there's an IAM policy states user A has iam.serviceAccounts.actAs permission to a service account SA, and there's another IAM policy states service account SA has permission P to the Google Cloud folder F, then user A potentially has access to the Google Cloud folder F. And those advanced analysis results will be included in AnalyzeIamPolicyResponse.service_account_impersonation_analysis. Only the following permissions are considered in this analysis: * `iam.serviceAccounts.actAs` * `iam.serviceAccounts.signBlob` * `iam.serviceAccounts.signJwt` * `iam.serviceAccounts.getAccessToken` * `iam.serviceAccounts.getOpenIdToken` * `iam.serviceAccounts.implicitDelegation` Default is false.",
+            "description": "Optional. If `true`, the response includes access analysis from identities to resources through service account impersonation. This is a very expensive operation because many derived queries are run. Using the AssetService.AnalyzeIamPolicyLongrunning RPC instead is strongly recommended. For example, suppose a request analyzes which resources user A has permission P on. If an IAM policy grants user A the `iam.serviceAccounts.getAccessToken` permission on a service account SA, and another IAM policy grants service account SA permission P on a Google Cloud folder F, then user A potentially has access to folder F. These advanced analysis results are included in AnalyzeIamPolicyResponse.service_account_impersonation_analysis. As another example, suppose a request analyzes who has permission P on a Google Cloud folder F. If an IAM policy grants user A the `iam.serviceAccounts.actAs` permission on a service account SA, and another IAM policy grants service account SA permission P on folder F, then user A potentially has access to folder F. These advanced analysis results are included in AnalyzeIamPolicyResponse.service_account_impersonation_analysis. Only the following permissions are considered in this analysis: * `iam.serviceAccounts.actAs` * `iam.serviceAccounts.signBlob` * `iam.serviceAccounts.signJwt` * `iam.serviceAccounts.getAccessToken` * `iam.serviceAccounts.getOpenIdToken` * `iam.serviceAccounts.implicitDelegation` Default is false.",
             "location": "query",
             "type": "boolean"
           },
@@ -117353,13 +117353,13 @@
             "type": "string"
           },
           "executionTimeout": {
-            "description": "Optional. Amount of time executable has to complete. See JSON representation of [Duration](https://developers.google.com/protocol-buffers/docs/proto3#json). If this field is set with a value less than the RPC deadline, and the execution of your query hasn't finished in the specified execution timeout, you will get a response with partial result. Otherwise, your query's execution will continue until the RPC deadline. If it's not finished until then, you will get a DEADLINE_EXCEEDED error. Default is empty.",
+            "description": "Optional. The amount of time the query execution has to complete. See the JSON representation of [Duration](https://developers.google.com/protocol-buffers/docs/proto3#json). If this field is set to a value less than the RPC deadline and the query hasn't finished within the specified execution timeout, you receive a response with a partial result. Otherwise, query execution continues until the RPC deadline. If the query hasn't finished by then, you receive a `DEADLINE_EXCEEDED` error. Default is empty.",
             "format": "google-duration",
             "location": "query",
             "type": "string"
           },
           "savedAnalysisQuery": {
-            "description": "Optional. The name of a saved query, which must be in the format of: * projects/project_number/savedQueries/saved_query_id * folders/folder_number/savedQueries/saved_query_id * organizations/organization_number/savedQueries/saved_query_id If both `analysis_query` and `saved_analysis_query` are provided, they will be merged together with the `saved_analysis_query` as base and the `analysis_query` as overrides. For more details of the merge behavior, refer to the [MergeFrom](https://developers.google.com/protocol-buffers/docs/reference/cpp/google.protobuf.message#Message.MergeFrom.details) page. Note that you cannot override primitive fields with default value, such as 0 or empty string, etc., because we use proto3, which doesn't support field presence yet.",
+            "description": "Optional. The name of a saved query, which must be in the format of: * projects/project_number/savedQueries/saved_query_id * folders/folder_number/savedQueries/saved_query_id * organizations/organization_number/savedQueries/saved_query_id If both `analysis_query` and `saved_analysis_query` are provided, they will be merged together with the `saved_analysis_query` as base and the `analysis_query` as overrides. For more details of the merge behavior, refer to the [MergeFrom](https://developers.google.com/protocol-buffers/docs/reference/cpp/google.protobuf.message#Message.MergeFrom.details) page. You can't override scalar fields with their default value (such as `0` or an empty string) because proto3 doesn't support field presence for these fields.",
             "location": "query",
             "type": "string"
           },
@@ -129196,6 +129196,11 @@
             "description": "Optional. The pagination token received from a prior call to PoliciesService.ListPolicies to retrieve the next page of results. When paginating, all other parameters provided to `ListPoliciesRequest` must match the call that provided the page token.",
             "location": "query",
             "type": "string"
+          },
+          "returnAccessibleResources": {
+            "description": "Optional. Whether to return only the policies that the caller has access to. If `true`, the response contains only those policies, which can be all or a subset of the customer's policies. If `false`, the request fails with a `PERMISSION_DENIED` error when the caller doesn't have access to all of the requested policies. Default: `false`.",
+            "location": "query",
+            "type": "boolean"
           }
         },
         "resourceType": "policies",
@@ -210927,22 +210932,6 @@
   "datacatalog": {
     "description": "A fully managed and highly scalable data discovery and metadata management service.",
     "methods": {
-      "datacatalog.catalog.search": {
-        "apiPaths": [
-          "google/cloud/datacatalog/{_version}/DataCatalog/SearchCatalog"
-        ],
-        "description": "Searches Data Catalog for multiple resources like entries, tags that match a query. This is a custom method (https://cloud.google.com/apis/design/custom_methods) and does not return the complete resource, only the resource identifier and high level fields. Clients can subsequently call `Get` methods. Note that Data Catalog search queries do not guarantee full recall. Query results that match your query may not be returned, even in subsequent result pages. Also note that results returned (and not returned) can vary across repeated search queries. See [Data Catalog Search Syntax](https://cloud.google.com/data-catalog/docs/how-to/search-reference) for more information.",
-        "flatPath": "{_version}/catalog:search",
-        "httpMethod": "POST",
-        "method": "search",
-        "parameters": {},
-        "resourceType": "catalog",
-        "resourceTypePath": "/",
-        "versions": [
-          "v1beta1",
-          "v1"
-        ]
-      },
       "datacatalog.organizations.locations.retrieveConfig": {
         "apiPaths": [
           "google/cloud/datacatalog/{_version}/DataCatalog/RetrieveConfig"
@@ -211008,111 +210997,6 @@
         },
         "resourceType": "locations",
         "resourceTypePath": "//organizations",
-        "versions": [
-          "v1"
-        ]
-      },
-      "datacatalog.projects.locations.operations.cancel": {
-        "apiPaths": [],
-        "description": "Starts asynchronous cancellation on a long-running operation. The server makes a best effort to cancel the operation, but success is not guaranteed. If the server doesn't support this method, it returns `google.rpc.Code.UNIMPLEMENTED`. Clients can use Operations.GetOperation or other methods to check whether the cancellation succeeded or whether the operation completed despite cancellation. On successful cancellation, the operation is not deleted; instead, it becomes an operation with an Operation.error value with a google.rpc.Status.code of `1`, corresponding to `Code.CANCELLED`.",
-        "flatPath": "{_version}/projects/{projectsId}/locations/{locationsId}/operations/{operationsId}:cancel",
-        "httpMethod": "POST",
-        "method": "cancel",
-        "parameters": {
-          "name": {
-            "description": "The name of the operation resource to be cancelled.",
-            "location": "path",
-            "pattern": "^projects/[^/]+/locations/[^/]+/operations/[^/]+$",
-            "required": true,
-            "type": "string"
-          }
-        },
-        "resourceType": "operations",
-        "resourceTypePath": "//projects/locations",
-        "versions": [
-          "v1"
-        ]
-      },
-      "datacatalog.projects.locations.operations.delete": {
-        "apiPaths": [],
-        "description": "Deletes a long-running operation. This method indicates that the client is no longer interested in the operation result. It does not cancel the operation. If the server doesn't support this method, it returns `google.rpc.Code.UNIMPLEMENTED`.",
-        "flatPath": "{_version}/projects/{projectsId}/locations/{locationsId}/operations/{operationsId}",
-        "httpMethod": "DELETE",
-        "method": "delete",
-        "parameters": {
-          "name": {
-            "description": "The name of the operation resource to be deleted.",
-            "location": "path",
-            "pattern": "^projects/[^/]+/locations/[^/]+/operations/[^/]+$",
-            "required": true,
-            "type": "string"
-          }
-        },
-        "resourceType": "operations",
-        "resourceTypePath": "//projects/locations",
-        "versions": [
-          "v1"
-        ]
-      },
-      "datacatalog.projects.locations.operations.get": {
-        "apiPaths": [],
-        "description": "Gets the latest state of a long-running operation. Clients can use this method to poll the operation result at intervals as recommended by the API service.",
-        "flatPath": "{_version}/projects/{projectsId}/locations/{locationsId}/operations/{operationsId}",
-        "httpMethod": "GET",
-        "method": "get",
-        "parameters": {
-          "name": {
-            "description": "The name of the operation resource.",
-            "location": "path",
-            "pattern": "^projects/[^/]+/locations/[^/]+/operations/[^/]+$",
-            "required": true,
-            "type": "string"
-          }
-        },
-        "resourceType": "operations",
-        "resourceTypePath": "//projects/locations",
-        "versions": [
-          "v1"
-        ]
-      },
-      "datacatalog.projects.locations.operations.list": {
-        "apiPaths": [],
-        "description": "Lists operations that match the specified filter in the request. If the server doesn't support this method, it returns `UNIMPLEMENTED`.",
-        "flatPath": "{_version}/projects/{projectsId}/locations/{locationsId}/operations",
-        "httpMethod": "GET",
-        "method": "list",
-        "parameters": {
-          "filter": {
-            "description": "The standard list filter.",
-            "location": "query",
-            "type": "string"
-          },
-          "name": {
-            "description": "The name of the operation's parent resource.",
-            "location": "path",
-            "pattern": "^projects/[^/]+/locations/[^/]+$",
-            "required": true,
-            "type": "string"
-          },
-          "pageSize": {
-            "description": "The standard list page size.",
-            "format": "int32",
-            "location": "query",
-            "type": "integer"
-          },
-          "pageToken": {
-            "description": "The standard list page token.",
-            "location": "query",
-            "type": "string"
-          },
-          "returnPartialSuccess": {
-            "description": "When set to `true`, operations that are reachable are returned as normal, and those that are unreachable are returned in the ListOperationsResponse.unreachable field. This can only be `true` when reading across collections. For example, when `parent` is set to `\"projects/example/locations/-\"`. This field is not supported by default and will result in an `UNIMPLEMENTED` error if set unless explicitly documented otherwise in service or product specific documentation.",
-            "location": "query",
-            "type": "boolean"
-          }
-        },
-        "resourceType": "operations",
-        "resourceTypePath": "//projects/locations",
         "versions": [
           "v1"
         ]
@@ -223215,7 +223099,7 @@
         "apiPaths": [
           "google/cloud/dataplex/{_version}/DataScanService/CancelDataScanJob"
         ],
-        "description": "Cancels a running or pending DataScanJob resource.Canceling a job for a DataScan resource of type DATA_DOCUMENTATION is not supported. You can cancel jobs only for DataScan resources of type DATA_QUALITY, DATA_PROFILE, or DATA_DISCOVERY.",
+        "description": "Cancels a running or pending DataScanJob resource.Canceling a job for a DataScan resource of type DATA_DOCUMENTATION is not supported. You can cancel jobs only for DataScan resources of type DATA_QUALITY, DATA_PROFILE, DATA_DISCOVERY, or DATA_QUALITY_ROLLUP.",
         "flatPath": "{_version}/projects/{projectsId}/locations/{locationsId}/dataScans/{dataScansId}/jobs/{jobsId}:cancel",
         "httpMethod": "POST",
         "method": "cancel",
@@ -223630,6 +223514,64 @@
         },
         "resourceType": "entryGroups",
         "resourceTypePath": "//projects/locations",
+        "versions": [
+          "v1"
+        ]
+      },
+      "dataplex.projects.locations.entryGroups.changeEvents.get": {
+        "apiPaths": [],
+        "description": "Gets details of a single ChangeEvent.",
+        "flatPath": "{_version}/projects/{projectsId}/locations/{locationsId}/entryGroups/{entryGroupsId}/changeEvents/{changeEventsId}",
+        "httpMethod": "GET",
+        "method": "get",
+        "parameters": {
+          "name": {
+            "description": "Required. The resource name of the ChangeEvent, in the format: projects/{project_id_or_number}/locations/{location_id}/entryGroups/{entry_group_id}/changeEvents/{change_event_id}.",
+            "location": "path",
+            "pattern": "^projects/[^/]+/locations/[^/]+/entryGroups/[^/]+/changeEvents/[^/]+$",
+            "required": true,
+            "type": "string"
+          }
+        },
+        "resourceType": "changeEvents",
+        "resourceTypePath": "//projects/locations/entryGroups",
+        "versions": [
+          "v1"
+        ]
+      },
+      "dataplex.projects.locations.entryGroups.changeEvents.list": {
+        "apiPaths": [],
+        "description": "Lists ChangeEvents under an entry group, or across all entry groups in a project and location (using wildcard -). Results are returned in reverse chronological order (event_time descending). The new_state and old_state fields in the returned ChangeEvent objects are omitted. Use GetChangeEvent to retrieve them.",
+        "flatPath": "{_version}/projects/{projectsId}/locations/{locationsId}/entryGroups/{entryGroupsId}/changeEvents",
+        "httpMethod": "GET",
+        "method": "list",
+        "parameters": {
+          "filter": {
+            "description": "Optional. Filter expression to restrict the returned change events. Supported filter fields and operators: - resource: Exact match (=) or prefix match (:). - resource_type: Exact match (=). - action_type: Exact match (=). - author: Exact match (=). - event_time: Relational operators (>, >=, <, <=). - aspect_keys: Has element operator (:). Filters by modified aspect keys.String equality (=) and aspect_keys (:) support * wildcards. * cannot be escaped to match a literal asterisk in these operators (\\* is still treated as a wildcard), whereas resource: performs a literal prefix match.",
+            "location": "query",
+            "type": "string"
+          },
+          "pageSize": {
+            "description": "Optional. Maximum number of ChangeEvents to return. The service may return fewer than this value. If unspecified, at most 10 events will be returned. The maximum value is 100; values above 100 will be coerced to 100.",
+            "format": "int32",
+            "location": "query",
+            "type": "integer"
+          },
+          "pageToken": {
+            "description": "Optional. A page token, received from a previous ListChangeEvents call. Provide this to retrieve the subsequent page.",
+            "location": "query",
+            "type": "string"
+          },
+          "parent": {
+            "description": "Required. The parent entry group name, in the format: projects/{project_id_or_number}/locations/{location_id}/entryGroups/{entry_group_id}. Use - as the entry_group_id to list change events across all entry groups.",
+            "location": "path",
+            "pattern": "^projects/[^/]+/locations/[^/]+/entryGroups/[^/]+$",
+            "required": true,
+            "type": "string"
+          }
+        },
+        "resourceType": "changeEvents",
+        "resourceTypePath": "//projects/locations/entryGroups",
         "versions": [
           "v1"
         ]
@@ -226884,7 +226826,7 @@
         "apiPaths": [
           "google/cloud/dataplex/{_version}/CatalogService/LookupContext"
         ],
-        "description": "Looks up LLM Context for the specified resources.Note: For each resource, LookupContext retrieves up to 5 linked Business Glossary terms (definition entry links) and includes up to 25 top-level schema fields by default (when all_schema_fields is false, subject to context_budget). On wide tables with many column-level glossary terms, some linked terms may not be returned.",
+        "description": "Looks up LLM Context for the specified resources.Note: For each resource, LookupContext retrieves up to 10 linked Business Glossary terms (definition entry links) and includes up to 25 top-level schema fields by default (when all_schema_fields is false, subject to context_budget). On wide tables with many column-level glossary terms, some linked terms may not be returned.",
         "flatPath": "{_version}/projects/{projectsId}/locations/{locationsId}:lookupContext",
         "httpMethod": "POST",
         "method": "lookupContext",
@@ -227788,7 +227730,7 @@
         "method": "update",
         "parameters": {
           "name": {
-            "description": "Output only. The \"resource name\" of the autoscaling policy, as described in https://cloud.google.com/apis/design/resource_names. For projects.regions.autoscalingPolicies, the resource name of the policy has the following format: projects/{project_id}/regions/{region}/autoscalingPolicies/{policy_id} For projects.locations.autoscalingPolicies, the resource name of the policy has the following format: projects/{project_id}/locations/{location}/autoscalingPolicies/{policy_id}",
+            "description": "Identifier. The \"resource name\" of the autoscaling policy, as described in https://cloud.google.com/apis/design/resource_names. For projects.regions.autoscalingPolicies, the resource name of the policy has the following format: projects/{project_id}/regions/{region}/autoscalingPolicies/{policy_id} For projects.locations.autoscalingPolicies, the resource name of the policy has the following format: projects/{project_id}/locations/{location}/autoscalingPolicies/{policy_id}",
             "location": "path",
             "pattern": "^projects/[^/]+/locations/[^/]+/autoscalingPolicies/[^/]+$",
             "required": true,
@@ -230583,7 +230525,7 @@
         "method": "update",
         "parameters": {
           "name": {
-            "description": "Output only. The resource name of the workflow template, as described in https://cloud.google.com/apis/design/resource_names. For projects.regions.workflowTemplates, the resource name of the template has the following format: projects/{project_id}/regions/{region}/workflowTemplates/{template_id} For projects.locations.workflowTemplates, the resource name of the template has the following format: projects/{project_id}/locations/{location}/workflowTemplates/{template_id}",
+            "description": "Identifier. The resource name of the workflow template, as described in https://cloud.google.com/apis/design/resource_names. For projects.regions.workflowTemplates, the resource name of the template has the following format: projects/{project_id}/regions/{region}/workflowTemplates/{template_id} For projects.locations.workflowTemplates, the resource name of the template has the following format: projects/{project_id}/locations/{location}/workflowTemplates/{template_id}",
             "location": "path",
             "pattern": "^projects/[^/]+/locations/[^/]+/workflowTemplates/[^/]+$",
             "required": true,
@@ -230762,7 +230704,7 @@
         "method": "update",
         "parameters": {
           "name": {
-            "description": "Output only. The \"resource name\" of the autoscaling policy, as described in https://cloud.google.com/apis/design/resource_names. For projects.regions.autoscalingPolicies, the resource name of the policy has the following format: projects/{project_id}/regions/{region}/autoscalingPolicies/{policy_id} For projects.locations.autoscalingPolicies, the resource name of the policy has the following format: projects/{project_id}/locations/{location}/autoscalingPolicies/{policy_id}",
+            "description": "Identifier. The \"resource name\" of the autoscaling policy, as described in https://cloud.google.com/apis/design/resource_names. For projects.regions.autoscalingPolicies, the resource name of the policy has the following format: projects/{project_id}/regions/{region}/autoscalingPolicies/{policy_id} For projects.locations.autoscalingPolicies, the resource name of the policy has the following format: projects/{project_id}/locations/{location}/autoscalingPolicies/{policy_id}",
             "location": "path",
             "pattern": "^projects/[^/]+/regions/[^/]+/autoscalingPolicies/[^/]+$",
             "required": true,
@@ -232057,7 +231999,7 @@
         "method": "update",
         "parameters": {
           "name": {
-            "description": "Output only. The resource name of the workflow template, as described in https://cloud.google.com/apis/design/resource_names. For projects.regions.workflowTemplates, the resource name of the template has the following format: projects/{project_id}/regions/{region}/workflowTemplates/{template_id} For projects.locations.workflowTemplates, the resource name of the template has the following format: projects/{project_id}/locations/{location}/workflowTemplates/{template_id}",
+            "description": "Identifier. The resource name of the workflow template, as described in https://cloud.google.com/apis/design/resource_names. For projects.regions.workflowTemplates, the resource name of the template has the following format: projects/{project_id}/regions/{region}/workflowTemplates/{template_id} For projects.locations.workflowTemplates, the resource name of the template has the following format: projects/{project_id}/locations/{location}/workflowTemplates/{template_id}",
             "location": "path",
             "pattern": "^projects/[^/]+/regions/[^/]+/workflowTemplates/[^/]+$",
             "required": true,
@@ -297201,6 +297143,11 @@
             "description": "Optional. The ID to use for the test, which will become the final component of the test's resource name. This value should be 4-63 characters, and valid characters are /a-z-/. If it is not provided one will be automatically generated.",
             "location": "query",
             "type": "string"
+          },
+          "useTestConfigLoginCredentials": {
+            "description": "Optional. If true, uses the login credentials from the app's stored TestConfig verbatim. Must not be set if `release_test.login_credential` is set. Fails with `FAILED_PRECONDITION` if no credentials are saved in the TestConfig.",
+            "location": "query",
+            "type": "boolean"
           }
         },
         "resourceType": "tests",
@@ -333829,7 +333776,7 @@
         "method": "patch",
         "parameters": {
           "name": {
-            "description": "Output only. The resource name of the log scope.Log scopes are only available in the global location. For example:projects/my-project/locations/global/logScopes/my-log-scope",
+            "description": "Identifier. The resource name of the log scope.Log scopes are only available in the global location. For example:projects/my-project/locations/global/logScopes/my-log-scope",
             "location": "path",
             "pattern": "^folders/[^/]+/locations/[^/]+/logScopes/[^/]+$",
             "required": true,
@@ -336043,7 +335990,7 @@
         "method": "patch",
         "parameters": {
           "name": {
-            "description": "Output only. The resource name of the log scope.Log scopes are only available in the global location. For example:projects/my-project/locations/global/logScopes/my-log-scope",
+            "description": "Identifier. The resource name of the log scope.Log scopes are only available in the global location. For example:projects/my-project/locations/global/logScopes/my-log-scope",
             "location": "path",
             "pattern": "^organizations/[^/]+/locations/[^/]+/logScopes/[^/]+$",
             "required": true,
@@ -337485,7 +337432,7 @@
         "method": "patch",
         "parameters": {
           "name": {
-            "description": "Output only. The resource name of the log scope.Log scopes are only available in the global location. For example:projects/my-project/locations/global/logScopes/my-log-scope",
+            "description": "Identifier. The resource name of the log scope.Log scopes are only available in the global location. For example:projects/my-project/locations/global/logScopes/my-log-scope",
             "location": "path",
             "pattern": "^projects/[^/]+/locations/[^/]+/logScopes/[^/]+$",
             "required": true,

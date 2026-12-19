@@ -113607,6 +113607,7 @@
               "continuum:RepositoryName"
             ],
             "dependent_actions": [
+              "continuum:TagResource",
               "iam:PassRole"
             ],
             "resource_type": "environments*"
@@ -218321,6 +218322,18 @@
         ]
       },
       {
+        "access_level": "Read",
+        "description": "Grants permission to test how replacement policies would affect the authorization outcome of a captured access denied request",
+        "privilege": "TestRequestAuthorizationPolicies",
+        "resource_types": [
+          {
+            "condition_keys": [],
+            "dependent_actions": [],
+            "resource_type": ""
+          }
+        ]
+      },
+      {
         "access_level": "Tagging, Write",
         "description": "Grants permission to remove the specified tags from the instance profile",
         "privilege": "UntagInstanceProfile",
@@ -223858,6 +223871,11 @@
         "condition": "aws:TagKeys",
         "description": "Filters access by presence of mandatory tags in the request",
         "type": "ArrayOfString"
+      },
+      {
+        "condition": "invoicing:ContractId",
+        "description": "Filters access by the contract ID associated with the request",
+        "type": "String"
       }
     ],
     "prefix": "invoicing",
@@ -223953,7 +223971,9 @@
         "privilege": "GetInvoicePDF",
         "resource_types": [
           {
-            "condition_keys": [],
+            "condition_keys": [
+              "invoicing:ContractId"
+            ],
             "dependent_actions": [
               "aws-portal:ViewBilling"
             ],
@@ -223989,11 +224009,27 @@
       },
       {
         "access_level": "Read",
+        "description": "Grants permission to list the line items of an invoice for your account or linked account",
+        "privilege": "ListInvoiceLineItems",
+        "resource_types": [
+          {
+            "condition_keys": [
+              "invoicing:ContractId"
+            ],
+            "dependent_actions": [],
+            "resource_type": ""
+          }
+        ]
+      },
+      {
+        "access_level": "Read",
         "description": "Grants permission to get Invoice summary information for your account or linked account",
         "privilege": "ListInvoiceSummaries",
         "resource_types": [
           {
-            "condition_keys": [],
+            "condition_keys": [
+              "invoicing:ContractId"
+            ],
             "dependent_actions": [
               "aws-portal:ViewBilling"
             ],
@@ -303314,6 +303350,7 @@
               "aws:TagKeys"
             ],
             "dependent_actions": [
+              "organizations:MoveAccount",
               "organizations:TagResource"
             ],
             "resource_type": ""
@@ -367950,6 +367987,11 @@
         "type": "String"
       },
       {
+        "condition": "sagemaker:ModelMonitorJobDefinitionName",
+        "description": "Filters access by the name of the monitoring job definition that a monitoring schedule references in the request",
+        "type": "String"
+      },
+      {
         "condition": "sagemaker:NetworkIsolation",
         "description": "Filters access by the network isolation associated with the resource in the request",
         "type": "Bool"
@@ -368634,7 +368676,9 @@
           {
             "condition_keys": [
               "aws:RequestTag/${TagKey}",
+              "aws:ResourceTag/${TagKey}",
               "aws:TagKeys",
+              "sagemaker:ResourceTag/${TagKey}",
               "sagemaker:TaggingAction"
             ],
             "dependent_actions": [],
@@ -370313,6 +370357,7 @@
               "sagemaker:InstanceTypes",
               "sagemaker:InterContainerTrafficEncryption",
               "sagemaker:MaxRuntimeInSeconds",
+              "sagemaker:ModelMonitorJobDefinitionName",
               "sagemaker:NetworkIsolation",
               "sagemaker:OutputKmsKeyArn",
               "sagemaker:ResourceTag/${TagKey}",
@@ -372235,7 +372280,9 @@
           },
           {
             "condition_keys": [
-              "aws:TagKeys"
+              "aws:ResourceTag/${TagKey}",
+              "aws:TagKeys",
+              "sagemaker:ResourceTag/${TagKey}"
             ],
             "dependent_actions": [],
             "resource_type": "mlflow-tracking-server"
@@ -375895,7 +375942,10 @@
             "resource_type": "mlflow-app"
           },
           {
-            "condition_keys": [],
+            "condition_keys": [
+              "aws:ResourceTag/${TagKey}",
+              "sagemaker:ResourceTag/${TagKey}"
+            ],
             "dependent_actions": [],
             "resource_type": "mlflow-tracking-server"
           },
@@ -377594,6 +377644,7 @@
               "sagemaker:InstanceTypes",
               "sagemaker:InterContainerTrafficEncryption",
               "sagemaker:MaxRuntimeInSeconds",
+              "sagemaker:ModelMonitorJobDefinitionName",
               "sagemaker:NetworkIsolation",
               "sagemaker:OutputKmsKeyArn",
               "sagemaker:ResourceTag/${TagKey}",
@@ -378630,7 +378681,10 @@
       },
       {
         "arn": "arn:${Partition}:sagemaker:${Region}:${Account}:mlflow-tracking-server/${MlflowTrackingServerName}",
-        "condition_keys": [],
+        "condition_keys": [
+          "aws:ResourceTag/${TagKey}",
+          "sagemaker:ResourceTag/${TagKey}"
+        ],
         "resource": "mlflow-tracking-server"
       },
       {
