@@ -44,7 +44,7 @@ for rootitem in os.listdir('azure-rest-api-specs/specification/'):
                                                             print(servicename)
                                                             print(rootitem)
                                                             print("---")
-                                                            raise "Unmapped service"
+                                                            raise ValueError("Unmapped service")
                                                         if mappedservicename not in result:
                                                             result[mappedservicename] = {}
                                                         if httpmethodname not in result[mappedservicename]:
