@@ -219568,10 +219568,8 @@
         "resource_types": [
           {
             "condition_keys": [
-              "aws:ResourceTag/${TagKey}",
               "iam:AssociatedResourceArn",
-              "iam:PassedToService",
-              "iam:ResourceTag/${TagKey}"
+              "iam:PassedToService"
             ],
             "dependent_actions": [],
             "resource_type": "role*"
@@ -247323,7 +247321,9 @@
             "condition_keys": [
               "aws:ResourceTag/${TagKey}"
             ],
-            "dependent_actions": [],
+            "dependent_actions": [
+              "iam:PassRole"
+            ],
             "resource_type": "application*"
           }
         ]
@@ -259783,6 +259783,18 @@
       },
       {
         "access_level": "Write",
+        "description": "Grants permission to check whether a subdomain name is available and optionally reserve it",
+        "privilege": "CheckSubdomainAvailability",
+        "resource_types": [
+          {
+            "condition_keys": [],
+            "dependent_actions": [],
+            "resource_type": ""
+          }
+        ]
+      },
+      {
+        "access_level": "Write",
         "description": "Grants permission to close a public port of an instance",
         "privilege": "CloseInstancePublicPorts",
         "resource_types": [
@@ -260001,7 +260013,9 @@
             ],
             "dependent_actions": [
               "lightsail:AttachCertificateToDistribution",
-              "lightsail:TagResource"
+              "lightsail:CreateSubdomain",
+              "lightsail:TagResource",
+              "lightsail:UpdateSubdomainAssociation"
             ],
             "resource_type": ""
           }
@@ -260192,6 +260206,23 @@
         "access_level": "Write",
         "description": "Grants permission to create a relational database snapshot",
         "privilege": "CreateRelationalDatabaseSnapshot",
+        "resource_types": [
+          {
+            "condition_keys": [
+              "aws:RequestTag/${TagKey}",
+              "aws:TagKeys"
+            ],
+            "dependent_actions": [
+              "lightsail:TagResource"
+            ],
+            "resource_type": ""
+          }
+        ]
+      },
+      {
+        "access_level": "Write",
+        "description": "Grants permission to create a subdomain",
+        "privilege": "CreateSubdomain",
         "resource_types": [
           {
             "condition_keys": [
@@ -260492,6 +260523,20 @@
             ],
             "dependent_actions": [],
             "resource_type": "RelationalDatabaseSnapshot*"
+          }
+        ]
+      },
+      {
+        "access_level": "Write",
+        "description": "Grants permission to delete a subdomain",
+        "privilege": "DeleteSubdomain",
+        "resource_types": [
+          {
+            "condition_keys": [
+              "aws:ResourceTag/${TagKey}"
+            ],
+            "dependent_actions": [],
+            "resource_type": "Subdomain*"
           }
         ]
       },
@@ -261404,6 +261449,18 @@
         ]
       },
       {
+        "access_level": "Read",
+        "description": "Grants permission to get information about one or more subdomains",
+        "privilege": "GetSubdomains",
+        "resource_types": [
+          {
+            "condition_keys": [],
+            "dependent_actions": [],
+            "resource_type": ""
+          }
+        ]
+      },
+      {
         "access_level": "Write",
         "description": "Grants permission to import a public key from a key pair",
         "privilege": "ImportKeyPair",
@@ -261862,6 +261919,15 @@
             ],
             "dependent_actions": [],
             "resource_type": "StaticIp"
+          },
+          {
+            "condition_keys": [
+              "aws:RequestTag/${TagKey}",
+              "aws:ResourceTag/${TagKey}",
+              "aws:TagKeys"
+            ],
+            "dependent_actions": [],
+            "resource_type": "Subdomain"
           }
         ]
       },
@@ -262023,6 +262089,14 @@
             ],
             "dependent_actions": [],
             "resource_type": "StaticIp"
+          },
+          {
+            "condition_keys": [
+              "aws:ResourceTag/${TagKey}",
+              "aws:TagKeys"
+            ],
+            "dependent_actions": [],
+            "resource_type": "Subdomain"
           }
         ]
       },
@@ -262165,6 +262239,23 @@
             "resource_type": "RelationalDatabase*"
           }
         ]
+      },
+      {
+        "access_level": "Write",
+        "description": "Grants permission to associate a subdomain with a Lightsail resource, disassociate it, or transfer it to another resource",
+        "privilege": "UpdateSubdomainAssociation",
+        "resource_types": [
+          {
+            "condition_keys": [
+              "aws:ResourceTag/${TagKey}"
+            ],
+            "dependent_actions": [
+              "lightsail:AttachCertificateToDistribution",
+              "lightsail:DetachCertificateFromDistribution"
+            ],
+            "resource_type": "Subdomain*"
+          }
+        ]
       }
     ],
     "resources": [
@@ -262289,6 +262380,13 @@
           "aws:ResourceTag/${TagKey}"
         ],
         "resource": "StaticIp"
+      },
+      {
+        "arn": "arn:${Partition}:lightsail:${Region}:${Account}:Subdomain/${Id}",
+        "condition_keys": [
+          "aws:ResourceTag/${TagKey}"
+        ],
+        "resource": "Subdomain"
       }
     ],
     "service_name": "Amazon Lightsail"
@@ -445545,6 +445643,20 @@
             ],
             "dependent_actions": [],
             "resource_type": "VolumeId*"
+          }
+        ]
+      },
+      {
+        "access_level": "Write",
+        "description": "Grants permission to modify a workspace managed instance in your account",
+        "privilege": "ModifyWorkspaceInstance",
+        "resource_types": [
+          {
+            "condition_keys": [
+              "aws:ResourceTag/${TagKey}"
+            ],
+            "dependent_actions": [],
+            "resource_type": "WorkspaceInstanceId*"
           }
         ]
       },
